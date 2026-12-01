@@ -29,10 +29,31 @@ from spacecost import set_verbose
 
 from . import __version__
 from . import catalog as _catalog
-from .release import _sha256, _source_commit, build_release, check_release
+from .release import _sha256, _source_state, build_release, check_release
 
 _PREVIEW = ["name", "kind", "price_usd_per_kg", "price_basis", "value_route",
             "live_price_source", "annual_market_kg"]
+
+
+def _quoted_rows(table) -> int:
+    """Rows priced from a quote (live or recorded), not a reference row."""
+    if "live_price_source" not in table.columns:
+        return 0
+    return int(table["live_price_source"].notna().sum())
+
+
+def _live_quoted_nothing(args, table) -> bool:
+    """True, and said on stderr, when `--live` was asked and nothing quoted.
+
+    The library carries on with reference prices and warns in its banner
+    (a pipeline stage should not die with a market feed), but `-q` hides the
+    banner, and someone who typed `--live` asked for live prices.
+    """
+    if not args.live or _quoted_rows(table):
+        return False
+    print("FAIL  --live quoted nothing: every price is a reference row "
+          "(is spacevalue[live] installed?)", file=sys.stderr)
+    return True
 
 
 def write_build_manifest(cfg, table) -> str:
@@ -48,6 +69,7 @@ def write_build_manifest(cfg, table) -> str:
     csv_path = os.path.join(out_dir, cfg.catalog_filename)
     stem = os.path.splitext(cfg.catalog_filename)[0]
     path = os.path.join(out_dir, stem + ".manifest.json")
+    commit, dirty = _source_state()
     manifest = {
         "release_tag": None,
         "release_tag_note": "a standalone build, not a published release",
@@ -57,7 +79,10 @@ def write_build_manifest(cfg, table) -> str:
         "delivery_destination": cfg.delivery_destination,
         "quote_snapshot": cfg.quote_snapshot or None,
         "live_quotes": bool(cfg.use_yfinance),
-        "source_commit": _source_commit() or None,
+        # What was asked is `live_quotes`; what came back is this.
+        "quoted_rows": _quoted_rows(table),
+        "source_commit": commit or None,
+        "source_dirty": dirty,
         "file": {"name": cfg.catalog_filename, "rows": int(len(table)),
                  "sha256": _sha256(csv_path)},
     }
@@ -135,10 +160,11 @@ def main(argv=None) -> int:
             table = _catalog.build_mineral_value_catalog(
                 _config(args, output_dir=tmp))
         cols = [c for c in _PREVIEW if c in table.columns]
+        failed = _live_quoted_nothing(args, table)   # the whole table, not -n
         if args.rows:
             table = table.head(args.rows)
         print(table[cols].to_string(index=False))
-        return 0
+        return 1 if failed else 0
 
     if args.command == "build":
         set_verbose(not args.quiet)
@@ -148,7 +174,7 @@ def main(argv=None) -> int:
             write_build_manifest(cfg, table)
         if args.quiet:
             print(os.path.join(cfg.resolved_output_dir(), cfg.catalog_filename))
-        return 0
+        return 1 if _live_quoted_nothing(args, table) else 0
 
     if args.command == "release":
         set_verbose(True)

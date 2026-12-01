@@ -119,3 +119,49 @@ def test_a_standalone_build_names_what_to_cite(tmp_path, monkeypatch):
     assert m["release_tag"] is None and m["quote_snapshot"] == "metals-2026-10-07"
     assert m["delivery_destination"] == "cislunar"
     assert m["file"]["name"] in names and len(m["file"]["sha256"]) == 64
+
+
+def test_a_build_manifest_counts_the_quoted_rows(tmp_path, monkeypatch):
+    import json
+    import os
+    from spacevalue.cli import main
+    monkeypatch.setitem(sys.modules, "yfinance", None)
+    assert main(["build", "leo", "--quotes", "metals-2026-10-07",
+                 "-o", str(tmp_path), "-q"]) == 0
+    man = [n for n in os.listdir(str(tmp_path)) if n.endswith(".manifest.json")]
+    m = json.load(open(os.path.join(str(tmp_path), man[0]), encoding="utf-8"))
+    assert m["quoted_rows"] == len(catalog.metal_tickers())
+
+
+@pytest.mark.parametrize("command", ["build", "show"])
+def test_live_that_quotes_nothing_fails_the_command(tmp_path, monkeypatch,
+                                                     capsys, command):
+    """Until 0.8.8, `build --live -q` with no quote to be had exited 0, said
+    nothing, and wrote `"live_quotes": true` over reference prices only."""
+    import json
+    import os
+    from spacevalue.cli import main
+    monkeypatch.setitem(sys.modules, "yfinance", None)    # not installed
+    argv = [command, "leo", "--live"]
+    argv += ["-o", str(tmp_path), "-q"] if command == "build" else ["-n", "1"]
+    assert main(argv) == 1
+    assert "quoted nothing" in capsys.readouterr().err
+    if command == "build":
+        man = [n for n in os.listdir(str(tmp_path)) if n.endswith(".manifest.json")]
+        m = json.load(open(os.path.join(str(tmp_path), man[0]), encoding="utf-8"))
+        assert m["live_quotes"] is True and m["quoted_rows"] == 0
+
+
+@pytest.mark.parametrize("argv", [["show", "leo", "--live", "-n", "1"],
+                                  ["build", "leo", "--live", "-q"]])
+def test_live_that_quotes_passes_the_command(tmp_path, monkeypatch, argv):
+    """`show -n 1` prints one row, usually not a quoted one; the quotes still
+    counted."""
+    from spacevalue.cli import main
+    rows = [quotes.Quote(t, "yfinance", 100.0, u, "2026-10-06", "2026-10-07", "")
+            for t, u in catalog.metal_tickers().items()]
+    monkeypatch.setattr(catalog._quotes, "fetch_closes",
+                        lambda tickers, **kw: (list(rows), []))
+    if argv[0] == "build":
+        argv = argv + ["-o", str(tmp_path)]
+    assert main(argv) == 0

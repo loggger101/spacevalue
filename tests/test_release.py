@@ -240,3 +240,73 @@ def test_a_blank_price_not_marked_unpriced_is_caught(copy):
 
 def test_no_manifest_is_caught(tmp_path):
     assert check_release(str(tmp_path)) != []
+
+
+# The source commit a manifest names.  Every release published before 0.8.8
+# says "" here: the publish workflow ran an installed copy, whose directory is
+# no checkout.  These use throwaway repositories, so they hold whichever way
+# the package under test was installed.
+
+def _git(cwd, *args):
+    import subprocess
+    return subprocess.run(["git", "-C", str(cwd)] + list(args), check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path):
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "f.txt").write_text("one\n")
+    (tmp_path / "site").mkdir()
+    (tmp_path / "site" / "g.txt").write_text("two\n")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t",
+         "-c", "commit.gpgsign=false", "commit", "-q", "-m", "seed")
+    return tmp_path
+
+
+def test_the_source_is_the_checkout_holding_the_package(repo):
+    from spacevalue.release import _source_state
+    assert _source_state(str(repo)) == (_git(repo, "rev-parse", "HEAD"), False)
+
+
+def test_an_enclosing_repository_is_not_the_source(repo):
+    """An installed copy in a project's .venv sits below that project's top
+    level; the project's HEAD is not the commit this package came from."""
+    from spacevalue.release import _source_state
+    assert _source_state(str(repo / "site")) == ("", None)
+
+
+def test_uncommitted_changes_are_named(repo):
+    from spacevalue.release import _source_state
+    (repo / "f.txt").write_text("changed\n")
+    assert _source_state(str(repo))[1] is True
+
+
+def test_outside_any_checkout_the_source_is_unknown(tmp_path):
+    from spacevalue.release import _source_state
+    assert _source_state(str(tmp_path)) == ("", None)
+
+
+def test_the_manifest_names_its_source_state(release):
+    m = _manifest(release)
+    assert "source_commit" in m and "source_dirty" in m
+    assert (m["source_dirty"] is None) == (m["source_commit"] == "")
+
+
+def test_a_table_for_no_destination_is_caught(copy):
+    """A table for a destination the package does not price, consistent with
+    itself (its rows, its name, its hash), is a table nothing vouches for."""
+    src = os.path.join(copy, spacevalue.table_filename("leo"))
+    t = pd.read_csv(src, keep_default_na=False, dtype=str)
+    t["delivery_destination"] = "venus_orbit"
+    name = spacevalue.table_filename("venus_orbit")
+    p = os.path.join(copy, name)
+    t.to_csv(p, index=False, lineterminator="\r\n")
+    data = open(p, "rb").read()
+    m = _manifest(copy)
+    m["files"][name] = {"destination": "venus_orbit", "rows": len(t),
+                        "bytes": len(data),
+                        "sha256": hashlib.sha256(data).hexdigest()}
+    _write_manifest(copy, m)
+    assert any("venus_orbit" in x for x in check_release(copy))
