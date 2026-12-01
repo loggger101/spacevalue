@@ -212,6 +212,15 @@ def main(argv=None) -> int:
                     len(_quotes.list_snapshots(_catalog.QUOTES_DIR)),
                     _quotes.SUMS_FILE))
             return 1 if bad else 0
+        # The snapshot lands in this package's quotes/ folder.  For an
+        # installed copy that is site-packages, where it is never committed,
+        # and a release is built only from a committed snapshot.
+        if not _source_state()[0]:
+            print("FAIL  quotes record writes into %s, which is not a git "
+                  "checkout of spacevalue.  Run it from a clone (pip install "
+                  "-e .) and commit the new file." % _catalog.QUOTES_DIR,
+                  file=sys.stderr)
+            return 1
         set_verbose(True)
         path = _quotes.record_snapshot("metals", _catalog.metal_tickers(),
                                        _catalog.QUOTES_DIR)

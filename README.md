@@ -163,6 +163,11 @@ spacevalue quotes record     # last finished close of each future
 spacevalue quotes check      # every snapshot against SHA256SUMS
 ```
 
+Record in a clone (`pip install -e .`), and commit the new file: `record`
+writes into the package's own `quotes/` folder, and refuses to when that
+folder is not a git checkout, since a snapshot left in site-packages is never
+committed and a release is built only from committed ones.
+
 A snapshot holds the close as the exchange quoted it (per troy ounce, per
 pound), written so it reads back as the same float. It is never edited:
 `SHA256SUMS` records each file, and a changed byte fails the check. A newer
