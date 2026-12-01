@@ -33,8 +33,8 @@ give it a _COMMODITY_CLASS entry (asserted at import).
 """
 
 import json
+import math
 import os
-import sys
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
@@ -510,7 +510,7 @@ downleg_cost_usd_per_kg = spacecost.downleg_cost_usd_per_kg
 # all and it can only be sold by flying it down.
 #
 # THESE ARE ENGINEERING JUDGEMENTS, NOT MEASUREMENTS.  Unlike the price
-# above, which is derived from the rocket equation and a real launch price, 
+# above, which is derived from the rocket equation and a real launch price,
 # no market exists yet to calibrate these against.  They are the single
 # biggest soft assumption in the in-space case, so they live here as one
 # obvious table rather than being buried per-entry.
@@ -799,7 +799,7 @@ IN_SPACE_UTILITY_BY_DESTINATION: Dict[str, Dict[str, float]] = {
         "olivine":          0.03, "pyroxene":       0.03, "orthopyroxene": 0.03,
         "enstatite":        0.03, "plagioclase":    0.03, "spinel":        0.03,
         "phyllosilicates":  0.03, "oxides":         0.03, "silicates":     0.03,
-        # Carbon is one of the genuinely scarce elements on the Moon; 
+        # Carbon is one of the genuinely scarce elements on the Moon;
         # solar-wind implantation leaves it at ~100 ppm, which is not a
         # resource.  No discount.  v1.11.0: nor for CO2 or ammonia, the
         # volatiles of carbon and nitrogen, which are scarcer still.
@@ -961,7 +961,7 @@ def in_space_utility(name: str, destination: str) -> float:
 # Prices in this pipeline were static at the point of sale: a mission could
 # return any quantity of platinum and still sell every kilogram at spot.  That
 # is the one remaining assumption that flatters the model in a direction
-# nothing else corrects, because the whole "just fly more missions" lever; 
+# nothing else corrects, because the whole "just fly more missions" lever;
 # nre_amortization_missions, has no natural stopping point without it.
 #
 # Terrestrial figures are USGS Mineral Commodity Summaries annual primary
@@ -2370,6 +2370,22 @@ assert not _UNCLASSIFIED, (
 # live.  The fetch itself is spacecost's `quotes.fetch_closes`, the same loop
 # for fuel and for metals: five days of history, the last non-blank close.
 
+def _usable_close(value) -> Optional[float]:
+    """`value` as a price if it is a finite number above zero, else None.
+
+    The rule spacecost's `row_problems` holds a recorded snapshot to, applied
+    to the live paths too: before 0.8.8 a live quote of 0 priced gold at
+    $0/kg, a negative one priced platinum below zero, and "NaN" left the
+    reference price standing under a live source's label.  A quote that fails
+    is skipped, so the reference row prices that metal and the build says so.
+    """
+    try:
+        close = float(value)
+    except (TypeError, ValueError):
+        return None
+    return close if math.isfinite(close) and close > 0 else None
+
+
 def metal_tickers() -> Dict[str, str]:
     """Ticker -> quote unit, for every reference row yfinance prices."""
     return {e["yfinance_ticker"]: e["yfinance_unit"] for e in MINERAL_REFERENCE
@@ -2392,8 +2408,12 @@ def metal_prices_from_quotes(quotes: Dict[str, "_quotes.Quote"]) -> pd.DataFrame
                 f"{q.unit!r}, converted per {unit!r}; skipped")
             continue
 
-        last_close = q.close
+        last_close = _usable_close(q.close)
         last_date  = q.close_date
+        if last_close is None:
+            say(f"     WARN  {entry['name']:11s} ({ticker}) - close {q.close!r} "
+                f"is not a price; skipped")
+            continue
 
         if unit == "troy_oz":
             price_kg = _per_troy_oz_to_per_kg(last_close)
@@ -2528,11 +2548,12 @@ def fetch_metals_dev(config: MineralValueConfig) -> pd.DataFrame:
         if not key or key not in quotes:
             continue
 
-        try:
-            usd_per_toz = float(quotes[key])
-            price_kg    = _per_troy_oz_to_per_kg(usd_per_toz)
-        except (TypeError, ValueError):
+        usd_per_toz = _usable_close(quotes[key])
+        if usd_per_toz is None:
+            say(f"     WARN  {entry['name']:11s} (metals.dev:{key}) - quote "
+                f"{quotes[key]!r} is not a price; skipped")
             continue
+        price_kg = _per_troy_oz_to_per_kg(usd_per_toz)
 
         rows.append({
             "name":              entry["name"],
@@ -2639,8 +2660,9 @@ def apply_delivery_destination(
         already in orbit is a kilogram nobody has to launch.
       • Precious metals lose their in-space premium but keep their value.
         Nobody in orbit wants platinum, so it is priced by shipping it down:
-        terrestrial price less the downleg.  ~$31,700/kg in LEO against
-        $57,074 on the ground, a real discount, not a wipeout.
+        terrestrial price less the downleg.  ~$29,700/kg in LEO against
+        $55,087 on the ground (the metals-2026-10-07 close), a real
+        discount, not a wipeout.
 
     Applied after merge_sources so it overrides live quotes as well as
     reference ones.
@@ -2849,7 +2871,7 @@ def validate(catalog: pd.DataFrame) -> pd.DataFrame:
         if unknown:
             say(f"     WARN  {r['name']}: yields reference unknown elements {sorted(unknown)}")
 
-    say(f"     OK  Validation complete")
+    say("     OK  Validation complete")
     return catalog
 
 

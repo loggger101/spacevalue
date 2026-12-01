@@ -30,7 +30,7 @@ import math
 import os
 import platform
 import subprocess
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import pandas as pd
 
@@ -62,15 +62,34 @@ def _sha256(path: str) -> str:
     return h.hexdigest()
 
 
-def _source_commit() -> str:
-    """The commit this package was built from, or "" outside a checkout."""
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    try:
-        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=here,
-                             capture_output=True, text=True, timeout=10)
-    except (OSError, subprocess.SubprocessError):
-        return ""
-    return out.stdout.strip() if out.returncode == 0 else ""
+def _source_state(here: Optional[str] = None) -> Tuple[str, Optional[bool]]:
+    """(commit, dirty) of the checkout this package runs from, or ("", None).
+
+    Only a checkout whose top level is the directory holding the package
+    counts.  An installed copy sits in site-packages, and `git rev-parse` run
+    there walks up to whatever repository encloses it (a project's `.venv`),
+    which would lend that repository's HEAD to this build.  `dirty` is True
+    when tracked files differ from the commit: a table built from
+    uncommitted code is not rebuilt by checking the commit out.
+    """
+    if here is None:
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def git(*args) -> Optional[str]:
+        try:
+            out = subprocess.run(["git", "-C", here] + list(args),
+                                 capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return out.stdout.strip() if out.returncode == 0 else None
+
+    if git("rev-parse", "--show-prefix") != "":
+        return "", None
+    commit = git("rev-parse", "HEAD")
+    status = git("status", "--porcelain", "--untracked-files=no")
+    if not commit or status is None:
+        return "", None
+    return commit, bool(status)
 
 
 def _quote_record(ticker, source, close, unit, close_date) -> dict:
@@ -161,6 +180,7 @@ def build_release(snapshot: str, out_dir: str,
         }
         say("  %-36s %s" % (cfg.catalog_filename, files[cfg.catalog_filename]["sha256"][:16]))
 
+    commit, dirty = _source_state()
     manifest = {
         "manifest_version": MANIFEST_VERSION,
         "release_tag": tag,
@@ -168,7 +188,8 @@ def build_release(snapshot: str, out_dir: str,
         "pipeline_version": _catalog.CONFIG.pipeline_version,
         "package_version": __version__,
         "spacecost_version": spacecost.__version__,
-        "source_commit": _source_commit(),
+        "source_commit": commit,
+        "source_dirty": dirty,
         "quote_snapshot": snapshot,
         "quotes": [
             _quote_record(q.ticker, q.source, repr(q.close), q.unit, q.close_date)
@@ -218,6 +239,8 @@ def check_release(out_dir: str) -> List[str]:
     named = {e.get("destination") for e in files.values()}
     for dest in sorted(want - named):
         bad.append("no table for %s" % dest)
+    for dest in sorted(map(str, named - want)):
+        bad.append("a table for %s, which is not a destination" % dest)
 
     # The quotes the manifest records must be the snapshot's, exactly.
     try:

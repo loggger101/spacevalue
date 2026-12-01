@@ -166,6 +166,46 @@ code.
 
 ## Package releases
 
+### 0.8.8 - 2026-12-01
+
+A manifest's `source_commit` names the commit that built it. Every release
+through `prices-2026-11-20` says `""` there: the publish workflow installed
+the package as a wheel, so the build ran from site-packages, outside any
+checkout. The workflow now installs it editable, and a new step fails the
+run unless the manifest names `$GITHUB_SHA` with a clean tree. A commit is
+recorded only when the checkout's top level holds the package, so a copy
+installed in another project's `.venv` no longer reports that project's
+HEAD. Both manifests (`release` and `build`) gain `source_dirty`: true when
+tracked files differ from the commit, null when there is no checkout. The
+published releases keep their manifests; `package_version` (0.7.0 and 0.8.7,
+both tagged) is what traces them.
+
+A live quote that is not a finite price above zero is skipped with a WARN,
+the rule spacecost already holds a recorded snapshot to. Before, a metals.dev
+payload of gold `0` priced gold at $0/kg, platinum `-5` priced it below zero,
+and silver `"NaN"` left the reference price under a `metals.dev:silver`
+label, all with the run ending "COMPLETE"; a yfinance close took the same
+path. The reference row now prices that metal. No snapshot can hold such a
+close, so no table built from one moves.
+
+`check-release` also fails a table for a destination the package does not
+price; it checked only that none was missing. The README no longer says
+every destination has the same columns: `earth_surface` has none of the seven
+in-space ones (`value_route` among them), and a test now holds the list.
+`apply_delivery_destination`'s platinum example is the seed build's figures.
+
+`spacevalue build --live` and `show --live` exit 1, with a FAIL line on
+stderr, when no live quote came back; the table is still written. Before, a
+machine without yfinance got exit 0 and, under `-q`, no word at all, and the
+build manifest said `"live_quotes": true` over reference prices only. That
+manifest now also carries `quoted_rows`, the rows a quote priced: what came
+back, beside what was asked. The library is unchanged: a pipeline stage
+still carries on with reference prices and says so in its banner. The
+README's install lines pin `v0.8.7`; they named `v0.5.0`, data contract
+1.19.0.
+Data contract unchanged at 1.22.1; no value moves. Rebuilt from
+`metals-2026-10-07`, all eight tables equal `prices-2026-11-20` byte for byte.
+
 ### 0.8.7 - 2026-11-20
 
 spacecost repinned from `v0.17.1` to `v0.19.0` (its data contract 1.28.0:

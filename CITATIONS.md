@@ -338,4 +338,5 @@ Cite the release you used, by its tag (`prices-YYYY-MM-DD` for the tables,
 `vX.Y.Z` for the code), and the data contract stamped in its rows. A table
 from `spacevalue build` is not a release: its `<table>.manifest.json` gives
 the package version, data contract, quote snapshot and source commit to cite
-instead (General_Research rc-776).
+instead (General_Research rc-776). If its `source_dirty` is true, the table
+came from uncommitted code and the commit alone does not rebuild it.

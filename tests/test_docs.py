@@ -49,3 +49,25 @@ def test_every_column_the_readme_names_is_a_column():
                            "mineral_value_catalog.leo.csv")
     header = open(fixture, encoding="utf-8").readline().strip().split(",")
     assert named and named <= set(header), sorted(named - set(header))
+
+
+def test_the_readme_names_what_earth_surface_leaves_out():
+    """Until 0.8.8 the README said every destination had the same columns;
+    earth_surface has seven fewer, `value_route` among them."""
+    text = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    para = text.split("Nothing is repriced at `earth_surface`", 1)[1].split("\n\n", 1)[0]
+    said_absent = set(re.findall(r"`([a-z_]+)`", para.split(" are absent", 1)[0]))
+    fixtures = os.path.join(ROOT, "tests", "data", "prices-2026-10-07")
+
+    def header(dest):
+        path = os.path.join(fixtures, "mineral_value_catalog.%s.csv" % dest)
+        with open(path, encoding="utf-8", newline="") as fh:
+            return fh.readline().strip().split(",")
+
+    in_space = {d: header(d) for d in spacevalue.DELIVERY_DESTINATIONS
+                if d != "earth_surface"}
+    assert len({tuple(h) for h in in_space.values()}) == 1, "one in-space header"
+    space_cols = set(next(iter(in_space.values())))
+    earth_cols = set(header("earth_surface"))
+    assert earth_cols < space_cols
+    assert space_cols - earth_cols == said_absent

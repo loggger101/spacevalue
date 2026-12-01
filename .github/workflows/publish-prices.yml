@@ -55,11 +55,16 @@ jobs:
         with:
           python-version: "3.14"
 
+      # Editable, so the package that builds the release runs from this
+      # checkout and its manifest can name the commit.  Installed as a wheel
+      # it ran from site-packages, outside any checkout, and every release
+      # through prices-2026-11-20 says source_commit "".  The tests job holds
+      # the tree to the fixtures, the wheel job holds the wheel to the tree.
       - name: Install and test
         shell: bash
         run: |
           python -m pip install --upgrade pip
-          python -m pip install ".[test]"
+          python -m pip install -e ".[test]"
           python -m pytest -q
 
       - name: Build and gate the release
@@ -72,6 +77,12 @@ jobs:
           fi
           python -c "import json; print(json.load(open('dist/manifest.json'))['release_tag'])" > tag.txt
           echo "TAG=$(cat tag.txt)" >> "$GITHUB_ENV"
+
+      # check-release cannot know which commit ran; this step can.
+      - name: The manifest names this commit, clean
+        shell: bash
+        run: |
+          python -c "import json, os, sys; m = json.load(open('dist/manifest.json')); got = (m.get('source_commit'), m.get('source_dirty')); want = (os.environ['GITHUB_SHA'], False); print('source', got); sys.exit(0 if got == want else 'manifest names %r, expected %r' % (got, want))"
 
       # A release whose tables are committed as test fixtures must be those
       # bytes.  Today that is the seed, prices-2026-10-07.

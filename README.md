@@ -13,7 +13,7 @@ orbit, because every kilogram already up there is a kilogram nobody has to
 launch.
 
 ```bash
-pip install git+https://github.com/loggger101/spacevalue@v0.5.0
+pip install git+https://github.com/loggger101/spacevalue@v0.8.7
 ```
 
 ```python
@@ -105,7 +105,7 @@ its iron and sulfur. The yields are in `yields_json` on every row.
 ## What a row holds
 
 One row per mineral or element in the reference table, and the same columns
-at every destination. The ones you will read most:
+at every destination in space. The ones you will read most:
 
 | column | what it holds |
 |---|---|
@@ -124,6 +124,12 @@ at every destination. The ones you will read most:
 
 `pipeline_version` and `delivery_destination` are stamped on every row, so a
 table that has lost its filename still says what it is.
+
+Nothing is repriced at `earth_surface`, so its table has no in-space
+columns: `terrestrial_price_usd_per_kg`, `in_space_utility`,
+`downleg_cost_usd_per_kg`, `in_space_processing_usd_per_kg`,
+`refining_kwh_per_kg`, `price_before_processing_usd_per_kg` and
+`value_route` are absent there, and `price_usd_per_kg` is the Earth price.
 
 ## What a hold is worth
 
@@ -170,7 +176,7 @@ column says where it came from.
 
 Live prices are still there, opt-in, for anyone who wants today's and accepts
 that it cannot be repeated: `use_yfinance=True` or `spacevalue build --live`,
-with the extra `pip install "spacevalue[live] @ git+https://github.com/loggger101/spacevalue@v0.5.0"`.
+with the extra `pip install "spacevalue[live] @ git+https://github.com/loggger101/spacevalue@v0.8.7"`.
 Asking for live and recorded quotes at once is refused.
 
 The snapshot code is [spacecost's](https://github.com/loggger101/spacecost)
@@ -186,7 +192,8 @@ holding this package at the same tag can rebuild it and get the same bytes.
 The publish workflow builds it on Windows, runs `spacevalue check-release`,
 and uploads nothing unless the gate passes. The gate checks:
 
-- every destination has a table, and every byte matches the manifest
+- every destination has a table, no table names anything else, and every
+  byte matches the manifest
 - the manifest's quotes are the snapshot's, record for record (ticker, source,
   close, unit and close date, each once), and its date is the snapshot's
 - every table is CRLF, has one row per reference entry, and carries one data
