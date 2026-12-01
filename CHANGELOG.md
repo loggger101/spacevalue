@@ -166,6 +166,18 @@ code.
 
 ## Package releases
 
+### 0.8.9 - 2026-12-01
+
+`spacevalue quotes record` refuses, exit 1, unless the package runs from a
+git checkout of itself. It writes into the package's own `quotes/` folder,
+which for an installed copy is site-packages: there it fetched the closes,
+wrote the snapshot and its SHA256SUMS line, printed "wrote ..." and exited
+0, and the file was never committed, though a release is built only from a
+committed snapshot. The README says to record in a clone. A dry run of
+"publish prices" on main confirmed 0.8.8's provenance step: the manifest
+built there names main's head commit, clean. Data contract unchanged at
+1.22.1; no value moves.
+
 ### 0.8.8 - 2026-12-01
 
 A manifest's `source_commit` names the commit that built it. Every release

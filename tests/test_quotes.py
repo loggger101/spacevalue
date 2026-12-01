@@ -165,3 +165,26 @@ def test_live_that_quotes_passes_the_command(tmp_path, monkeypatch, argv):
     if argv[0] == "build":
         argv = argv + ["-o", str(tmp_path)]
     assert main(argv) == 0
+
+
+def test_record_refuses_outside_a_checkout(monkeypatch, capsys):
+    """An installed copy's quotes/ is in site-packages: a snapshot written
+    there is never committed, and a release is built only from committed ones."""
+    from spacevalue import cli
+    called = []
+    monkeypatch.setattr(cli, "_source_state", lambda: ("", None))
+    monkeypatch.setattr(cli._quotes, "record_snapshot",
+                        lambda *a, **k: called.append(a) or "x")
+    assert cli.main(["quotes", "record"]) == 1
+    assert called == [], "nothing is fetched or written"
+    assert "checkout" in capsys.readouterr().err
+
+
+def test_record_runs_in_a_checkout(monkeypatch, capsys):
+    from spacevalue import cli
+    called = []
+    monkeypatch.setattr(cli, "_source_state", lambda: ("abc", False))
+    monkeypatch.setattr(cli._quotes, "record_snapshot",
+                        lambda *a, **k: called.append(a) or "path/metals-x.csv")
+    assert cli.main(["quotes", "record"]) == 0
+    assert len(called) == 1 and "path/metals-x.csv" in capsys.readouterr().out
