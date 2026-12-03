@@ -1,0 +1,6 @@
+ticker,source,close,unit,close_date,recorded_date,note
+GC=F,yfinance,3627.699951171875,troy_oz,2026-12-01,2026-12-02,
+HG=F,yfinance,5.504000186920166,lb,2026-12-01,2026-12-02,
+PA=F,yfinance,882.7999877929688,troy_oz,2026-12-01,2026-12-02,
+PL=F,yfinance,1294.800048828125,troy_oz,2026-12-01,2026-12-02,
+SI=F,yfinance,42.79800033569336,troy_oz,2026-12-01,2026-12-02,
