@@ -24,7 +24,9 @@ where the full texts or their key tables are kept.
   2025-01-31): the order of the 2024 prices and world production behind the
   rows mineral_value 1.11.0 added (sulfur, chromium, titanium, gallium,
   germanium, rhenium, tungsten, molybdenum, ammonia). Approximate, and dated
-  to the publication rather than to a quote. Phosphorus and CO2 are scenario
+  to the publication rather than to a quote. Since data contract 1.24.0 it
+  backs only the gallium and ammonia prices; the other figures come from
+  MCS 2026, below. Phosphorus and CO2 are scenario
   prices USGS does not carry; their rows say so. Gallium is the Gallium
   chapter's p. 74 and footnote 1 (U.S. imports of 99.999% and 99.99999%
   gallium, 2024e); ammonia is the Nitrogen chapter's pp. 128-129, footnote 3,
@@ -37,7 +39,17 @@ where the full texts or their key tables are kept.
   (Rotterdam APT during 2025) and cobalt's world mine production (mineral_value
   1.12.3 and 1.13.0); the comments beside the carbonates price (crushed stone,
   average unit value 2025e) and iron's world pig-iron production
-  (General_Research rc-144, rc-154). Also: molybdenum's world mine
+  (General_Research rc-144, rc-154). Since data contract 1.24.0 (published
+  2026-02-06; the full report v1.3), its 2025e figures are the sulfur,
+  chromium, titanium, molybdenum, germanium and rhenium reference prices and
+  the ammonia, chromium, titanium, tungsten, gallium and rhenium
+  world-production ceilings; each row names its chapter and page (rc-528,
+  rc-530 to rc-533, rc-541, rc-881, rc-888, rc-891, rc-900, rc-901,
+  rc-920). Comparators beside them: USGS *Mineral Industry Surveys*,
+  Chromium and Molybdenum, December 2025; Shanghai Metals Market, rhenium
+  pellets ex-works China, 2026-11-20 ($5,835.85/kg ex-VAT); and World
+  Mining Data 2026 (Austrian Federal Ministry of Finance), Germanium, p. 121,
+  150 t for 2024, beside germanium's 140 t scenario (rc-542). Also: molybdenum's world mine
   production, 260,000 t for 2025e (Molybdenum, printed p. 131; rc-869); the
   gallium comparator, the customs value of gallium metal imports under HTS
   8112.92.1000, $439/kg for 2024 and $580/kg for 2025e (p. 82, footnote 2;

@@ -179,7 +179,7 @@ class MineralValueConfig:
     # What each contract changed is CHANGELOG.md, not this comment: the
     # dashboard economicspace builds scrapes a field's comment block as its
     # help, and a changelog here was once 267 lines of it.
-    pipeline_version: str = "1.23.1"
+    pipeline_version: str = "1.24.0"
 
     # ─── DISPLAY ─────────────────────────────────────────────────────────────
     preview_rows:      int = 20   # rows per table in the CLI preview
@@ -1043,19 +1043,39 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     "copper":         2.3e10,     # ~23 Mt mined, 2024 and 2025e; refinery 29 Mt, 2025e (USGS MCS 2026)
     "nickel":         3.9e9,      # ~3.9 Mt mined, 2025e (USGS MCS 2026)
     "iron":           1.3e12,     # world pig-iron production, 1,300 Mt 2025e (USGS MCS 2026)
-    # v1.11.0, USGS MCS 2025 world production for 2024, rounded (molybdenum
-    # now cites MCS 2026, below)
-    "germanium":      1.4e5,      # ~140 t refinery
-    "rhenium":        6.2e4,      # ~62 t
-    "gallium":        7.6e5,      # ~760 t primary
-    "tungsten":       8.1e7,      # ~81,000 t
+    # The rows v1.11.0 added, each USGS MCS 2026 world production for 2025e,
+    # the latest annual estimate (data contract 1.24.0; until then MCS 2025's
+    # figure for 2024, General_Research rc-528, rc-530 to rc-533, rc-541),
+    # except germanium, which no USGS edition totals.
+    # Germanium's 140 t names no source, year or boundary.  MCS 2025 and 2026
+    # publish no world total ("global production data were limited", MCS
+    # 2026, p. 96); World Mining Data 2026, p. 121, totals 150 t for 2024,
+    # partly estimated, 140 t of it China.  A scenario, kept for want of a
+    # like-for-like figure (General_Research rc-542).
+    "germanium":      1.4e5,      # ~140 t, scenario (no USGS world total)
+    # Rhenium: primary, recovered with Cu and Mo; footnote 7 excludes
+    # secondary rhenium (MCS 2026, p. 157; 79,800 kg for 2024).
+    "rhenium":        8.1e4,      # 81,000 kg mined, 2025e; was 62 t
+    # Gallium: primary LOW-purity production (MCS 2026, p. 83; 848 t for
+    # 2024), not high-purity refinery output or capacity.
+    "gallium":        9.0e5,      # 900 t primary low-purity, 2025e; was 760 t
+    # Tungsten: mine production, tungsten content (MCS 2026, p. 201; 82,000 t
+    # for 2024).
+    "tungsten":       8.5e7,      # 85,000 t W, 2025e; was 81,000 t
     # Molybdenum: USGS MCS 2026, Molybdenum, printed p. 131, world mine
     # production 260,000 t for 2025e (it revises 2024 to 256,000 t, from MCS
     # 2025's 260,000).  Mine output is a scale proxy for the market, not a
     # sales figure (General_Research rc-869).
     "molybdenum":     2.6e8,      # ~260,000 t mined, 2025e (USGS MCS 2026)
-    "titanium":       3.2e8,      # ~320,000 t sponge, excluding the U.S.
-    "chromium":       4.7e10,     # ~47 Mt shipping-grade chromite ore, the market it trades in
+    # Titanium: world SPONGE production (MCS 2026, p. 197; 380,000 t for
+    # 2024).  The table's footnote excludes 2024's domestic sponge production
+    # in Utah; the 2025e U.S. row is zero.
+    "titanium":       3.7e8,      # 370,000 t sponge, 2025e; was 320,000 t
+    # Chromium: chromite ore mined, GROSS weight (MCS 2026, p. 66, footnote
+    # 12; 49.6 Mt for 2024), the market it trades in.  Not contained Cr:
+    # the chromium-metal price above prices a product this does not count
+    # (rc-892, open).
+    "chromium":       5.1e10,     # 51 Mt chromite ore, 2025e; was 47 Mt
     # Elemental P4 has no USGS series (MCS reports phosphate-rock mine output).
     # JRC EUR 30704 EN, sec. 7.2, p. 31, says world P4 production "is not
     # known" and estimates 900-1,200 kt/yr; 1 Mt is an approximate scenario
@@ -1066,7 +1086,10 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     # 83 Mt is a rounded figure whose edition is not recorded, about 1% under
     # both, and is kept (General_Research rc-527).
     "sulfur":         8.3e10,     # ~83 Mt
-    "ammonia":        1.5e11,     # ~150 Mt N as ammonia
+    # Ammonia: world PLANT production, NITROGEN content (MCS 2026, Nitrogen,
+    # p. 136; 156 Mt N for 2024, revised from MCS 2025's 150).  Nitrogen, not
+    # NH3 product mass, which is 17.0305/14.007 times more (rc-902, open).
+    "ammonia":        1.6e11,     # 160 Mt N, 2025e; was 150 Mt N
     # ~230 Mt/yr of CO2 USED, all physical uses (IEA, Putting CO2 to Use,
     # 2019, p. 3, after IHS Markit 2018), mostly enhanced oil recovery and
     # on-site urea.  Not merchant sales, which run about 30 Mt/yr (S&P Global
@@ -1531,6 +1554,12 @@ def _new_element(name: str, formula: str, density: float, price: float,
 # claim a quote nobody took.
 _NEW_ROW_PRICE_DATE = "2025-01-31"
 
+# The publication date of USGS Mineral Commodity Summaries 2026 (USGS
+# Publications Warehouse, mcs2026), for the rows data contract 1.24.0
+# re-pinned to its 2025e annual figures (General_Research rc-881, rc-888,
+# rc-891, rc-900, rc-901, rc-920).  Each row's note names the series.
+_MCS_2026_DATE = "2026-02-06"
+
 
 # ─── THE NICKEL-IRON ALLOY, AND THE THREE IT IS MADE OF  (v1.12.0) ───────────
 # The bulk alloy: an analyst-selected IIIAB iron-meteorite analogue.  No
@@ -1929,16 +1958,25 @@ MINERAL_REFERENCE: List[dict] = [
     # None of these trades on a futures market this module reads.  Each is
     # the order of the 2024 figure in USGS Mineral Commodity Summaries 2025
     # (published 2025-01-31) where USGS carries one, and a trade price where
-    # it does not; the note says which.  They are the SOFT half of the value:
+    # it does not; the note says which.  Data contract 1.24.0 moved sulfur,
+    # chromium, titanium, germanium, rhenium and molybdenum to MCS 2026's
+    # 2025e annual figures, dated to its publication (2026-02-06), and their
+    # `ref_price_source` names the series.  They are the SOFT half of the value:
     # at an in-space destination every row sold there is worth
     # utility x launch cost avoided, thousands of $/kg, against which a $/kg
     # terrestrial price is noise, and every row shipped home is worth its
     # terrestrial price less a ~$25,000/kg downleg, which floors all five
     # trace metals at zero anywhere but `earth_surface`.  That is the honest
     # answer, not a gap: gallium is not worth flying down from a depot.
-    _new_element("sulfur", "S", 2.07, 0.10,
-                 "USGS MCS 2025 elemental sulfur, ~$80-100/t in 2024.  In "
-                 "space: sulfur concrete binder and sulfuric-acid leachant."),
+    dict(_new_element("sulfur", "S", 2.07, 0.18,
+                 "Elemental sulfur, U.S. average unit value f.o.b. mine and/or "
+                 "plant, $180/t for 2025e (USGS MCS 2026, Sulfur, p. 182); "
+                 "2024 revised to $46.42/t.  Was $0.10/kg until data "
+                 "contract 1.24.0.  Tampa's contract price, a different "
+                 "series, was $310 per long ton in early October 2025 (p. "
+                 "183).  In space: sulfur concrete binder and sulfuric-acid "
+                 "leachant."),
+         ref_price_date=_MCS_2026_DATE),
     _new_element("phosphorus", "P", 1.82, 3.00,
                  "Elemental (P4), $3,000/t, a rounded scenario: the trade "
                  "source behind it is not recorded, and USGS lists phosphate "
@@ -1949,13 +1987,21 @@ MINERAL_REFERENCE: List[dict] = [
                  "gross exports under HS 280470, all phosphorus of any grade, "
                  "$5.06/kg (UN Comtrade via WITS).  In space: fertiliser for "
                  "agriculture."),
-    _new_element("chromium", "Cr", 7.19, 11.00,
-                 "Aluminothermic chromium metal, ~$10-12/kg (USGS MCS 2025 "
-                 "carries ferrochrome and metal).  Stainless alloying."),
-    _new_element("titanium", "Ti", 4.51, 13.00,
-                 "Titanium sponge, $13/kg in 2024 and $10.6-12.4/kg in "
-                 "2020-2023 (USGS MCS 2025, landed duty-paid import value).  "
-                 "Structural."),
+    dict(_new_element("chromium", "Cr", 7.19, 13.01,
+                 "Chromium metal, gross weight, U.S. annual price $5.90/lb "
+                 "for 2025e (Argus, via USGS MCS 2026, Chromium, p. 66) = "
+                 "$13.01/kg; 2024 revised to $5.30/lb.  No process grade is "
+                 "named (the row called it aluminothermic, with no source).  "
+                 "Was $11/kg until data contract 1.24.0.  Stainless "
+                 "alloying."),
+         ref_price_date=_MCS_2026_DATE),
+    dict(_new_element("titanium", "Ti", 4.51, 12.00,
+                 "Titanium sponge, U.S. imports, landed duty-paid unit value, "
+                 "$12/kg for 2025e (USGS MCS 2026 v1.3, Titanium and Titanium "
+                 "Dioxide, pp. 196-197 and footnote 4); 2024 revised to "
+                 "$13.30, and $10.6-12.4/kg in 2020-2023.  Was $13/kg, MCS "
+                 "2025's 2024e, until data contract 1.24.0.  Structural."),
+         ref_price_date=_MCS_2026_DATE),
     _new_element("gallium", "Ga", 5.91, 500.0,
                  "High-purity refined gallium, $500/kg in 2024e and "
                  "$450-625/kg over 2020-2024: USGS MCS 2025, Gallium, p. 74 "
@@ -1964,12 +2010,22 @@ MINERAL_REFERENCE: List[dict] = [
                  "2) prints a different series, the customs value of all "
                  "gallium metal imports under HTS 8112.92.1000: $439/kg in "
                  "2024 and $580/kg in 2025e.  Iron meteorites carry 2-100 ppm."),
-    _new_element("germanium", "Ge", 5.32, 2500.0,
-                 "Zone-refined germanium, 2024 ~$2,000-3,000/kg (USGS MCS "
-                 "2025).  Siderophile: iron meteorites carry 0.1-500 ppm."),
-    _new_element("rhenium", "Re", 21.02, 1500.0,
-                 "Rhenium metal pellets, 2024 ~$1,200-1,600/kg (USGS MCS "
-                 "2025).  Highly siderophile, tracks osmium in meteoritic metal."),
+    dict(_new_element("germanium", "Ge", 5.32, 4100.0,
+                 "Germanium metal, minimum 99.999%, European annual average "
+                 "price, $4,100/kg for 2025e (USGS MCS 2026, Germanium, p. 88 "
+                 "and footnote 4); 2024 revised to $1,991.  Was $2,500/kg, a "
+                 "point inside MCS 2025's 2024 range, until data contract "
+                 "1.24.0.  Siderophile: iron meteorites carry 0.1-500 ppm."),
+         ref_price_date=_MCS_2026_DATE),
+    dict(_new_element("rhenium", "Re", 21.02, 2600.0,
+                 "Rhenium metal pellets, 99.99%, annual price $2,600/kg for "
+                 "2025e (USGS MCS 2026, Rhenium, p. 156); 2024 revised to "
+                 "$1,360.  Was $1,500/kg until data contract 1.24.0.  "
+                 "Comparator, a different market and date: Shanghai Metals "
+                 "Market's China ex-works pellets (min. 99.99%), $5,835.85/kg "
+                 "ex-VAT on 2026-11-20.  Highly siderophile, tracks osmium in "
+                 "meteoritic metal."),
+         ref_price_date=_MCS_2026_DATE),
     dict(_new_element("tungsten", "W", 19.25, 353.10,
                  "APT, CIF Rotterdam 88.5%, $2,500-3,100/mtu on 2026-11-05 "
                  "(Shanghai Metals Market), midpoint $2,800 = $353.10/kg of "
@@ -1979,9 +2035,14 @@ MINERAL_REFERENCE: List[dict] = [
                  "has APT at $675 by the end of 2025.  Contained W in APT, not "
                  "refined metal."),
          ref_price_date="2026-11-05"),
-    _new_element("molybdenum", "Mo", 10.28, 44.00,
-                 "Molybdic oxide ~$20/lb of contained Mo in 2024 (USGS MCS "
-                 "2025) = ~$44/kg."),
+    dict(_new_element("molybdenum", "Mo", 10.28, 51.00,
+                 "Priced as U.S. molybdic oxide (57% Mo, Argus), per kg of "
+                 "CONTAINED Mo, $51/kg for 2025e (USGS MCS 2026, Molybdenum, "
+                 "pp. 130-131, footnote 4); 2024 revised to $47.72.  The "
+                 "oxide assessment is a proxy for the element.  Was $44/kg "
+                 "until data contract 1.24.0.  December 2025's monthly "
+                 "average was $51.578/kg (USGS Mineral Industry Surveys)."),
+         ref_price_date=_MCS_2026_DATE),
     _new_element("carbon dioxide", "CO2", 1.56, 0.10,
                  "$100/t, a scenario: no market or date is recorded behind "
                  "it, and CO2 is not a USGS commodity.  Comparators, each a "
@@ -2805,6 +2866,19 @@ _SOURCE_BY_ROW: Dict[str, str] = {
     "merrillite":     _PHOSPHATE_ROCK_PROXY,
     "chlorapatite":   _PHOSPHATE_ROCK_PROXY,
     "hibonite":       "bulk-rock sensitivity: no hibonite quote",
+    # data contract 1.24.0: the MCS 2026 re-pins name their series
+    "sulfur":         ("USGS MCS 2026 Sulfur: U.S. average unit value, "
+                       "f.o.b. mine and/or plant, 2025e"),
+    "chromium":       ("USGS MCS 2026 Chromium: U.S. chromium metal, gross "
+                       "weight, annual price (Argus), 2025e"),
+    "titanium":       ("USGS MCS 2026 Titanium: U.S. sponge imports, landed "
+                       "duty-paid unit value, 2025e"),
+    "germanium":      ("USGS MCS 2026 Germanium: European price, metal of "
+                       "minimum 99.999%, annual average, 2025e"),
+    "rhenium":        ("USGS MCS 2026 Rhenium: metal pellets, 99.99%, annual "
+                       "price, 2025e"),
+    "molybdenum":     ("USGS MCS 2026 Molybdenum: U.S. molybdic oxide, 57% "
+                       "Mo, per kg contained Mo (Argus), 2025e"),
 }
 _SOURCE_NONE = ("no direct quote: unpriced on the Earth route; any value is "
                 "its yields at refined-element prices, a gross "

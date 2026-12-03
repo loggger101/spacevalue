@@ -10,6 +10,53 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
+### 1.24.0 - 2026-12-03
+
+**Six reference prices and six world-production ceilings move to USGS
+Mineral Commodity Summaries 2026's 2025e figures**, the latest annual
+estimate and the basis the precious- and base-metal ceilings already use
+(General_Research rc-528, rc-530 to rc-533, rc-541, rc-881, rc-888, rc-891,
+rc-900, rc-901, rc-920).
+
+| row | was $/kg | now $/kg | series (MCS 2026, 2025e) |
+|---|---:|---:|---|
+| chromium | 11.00 | 13.01 | U.S. chromium metal, gross weight, $5.90/lb (p. 66) |
+| titanium | 13.00 | 12.00 | U.S. sponge imports, landed duty-paid (pp. 196-197) |
+| sulfur | 0.10 | 0.18 | U.S. f.o.b. mine and/or plant, $180/t (p. 182) |
+| molybdenum | 44.00 | 51.00 | U.S. 57% Mo oxide, per kg contained Mo (pp. 130-131) |
+| germanium | 2,500 | 4,100 | European, min. 99.999% metal (p. 88) |
+| rhenium | 1,500 | 2,600 | 99.99% metal pellets (p. 156) |
+
+Their `ref_price_date` is MCS 2026's publication, 2026-02-06, and
+`ref_price_source` names each series. Chromium is no longer called
+aluminothermic, which no source said.
+
+| ceiling | was | now (2025e) |
+|---|---:|---:|
+| ammonia | 150 Mt N | 160 Mt N, plant production (p. 136) |
+| chromium | 47 Mt | 51 Mt chromite ore, gross weight (p. 66) |
+| titanium | 320,000 t | 370,000 t sponge (p. 197) |
+| tungsten | 81,000 t | 85,000 t W content (p. 201) |
+| gallium | 760 t | 900 t primary low-purity (p. 83) |
+| rhenium | 62 t | 81 t mined, primary only (p. 157) |
+
+Germanium's 140 t stays: no USGS edition publishes a world total, and its
+note now calls it a scenario beside World Mining Data 2026's 150 t for 2024
+(rc-542). Ammonia's price stays at its 2024 Green Markets figure (rc-921).
+
+In the re-recorded `tests/data/prices-2026-10-07/` fixtures, the six priced
+rows move `ref_price_usd_per_kg`, `ref_price_date`, `ref_price_source`,
+`notes` and `terrestrial_price_usd_per_kg` everywhere. `price_usd_per_kg`
+moves at Earth surface for all six, and in space for the three used there,
+by exactly the terrestrial change (chromium +$2.01, sulfur +$0.08, titanium
+-$1.00; at most 0.16% of the price, sulfur at LEO, and about 0.001% at
+Mars surface). Germanium, rhenium
+and molybdenum ship home at $0 in space either way. `annual_market_kg` moves
+at Earth surface for all six ceilings and in space for the three shipped
+home (gallium, rhenium, tungsten). In Earth's price order rhenium passes
+silver and chromium passes titanium. A consumer valuing chromite, ilmenite,
+daubreelite or the sulfides by their yields sees the element moves.
+
 ### 1.23.1 - 2026-12-03
 
 **Rows whose figure was a scenario, a proxy or an ideal formula now say so,
@@ -243,17 +290,22 @@ code.
 
 ## Package releases
 
-### 0.9.1 - 2026-12-03
+### 0.10.0 - 2026-12-03
 
-Data contract **1.23.1**, above: notes, `ref_price_source` labels, comments
-and CITATIONS.md from 33 General_Research candidates and part of two more
-(rc-672, rc-975); no number moves. `_SOURCE_BY_ROW` holds the row-specific source labels, asserted at
+Data contracts **1.23.1** and **1.24.0**, above; 0.9.1 was never tagged and
+is folded in here. 1.24.0 moves six reference prices and six
+world-production ceilings to USGS MCS 2026's 2025e figures, with the
+fixtures re-recorded; `_MCS_2026_DATE` dates those price rows. 1.23.1 moved
+no number: notes, `ref_price_source` labels, comments and CITATIONS.md from
+33 General_Research candidates and part of two more (rc-672, rc-975). `_SOURCE_BY_ROW` holds the row-specific source labels, asserted at
 import to name only priced rows, and `tests/test_tables.py` checks each
 labelled row carries its own. CITATIONS.md adds the comparators' full
 references and records what Johnson Matthey's FAQ says of its base prices
 (sponge form, four settings a weekday, reuse by written consent; rc-672,
-still open). The README pins `v0.9.1` and its download example names
-`prices-2026-12-02b`.
+still open). The README pins `v0.10.0` and its download example names
+`prices-2026-12-02b`, the latest published release (contract 1.23.0);
+economicspace sees these numbers once a `prices-*` release is built from
+this tag.
 
 ### 0.9.0 - 2026-12-03
 
