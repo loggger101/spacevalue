@@ -46,6 +46,13 @@ Row = Mapping[str, Any]
 # factor (Module 1 v1.0.4's comp_pgm_enrichment column).  The base metals
 # (iron, nickel, cobalt) in nickel-iron alloy are NOT scaled; they are
 # bulk Fe-Ni alloy abundance, not PGM enrichment.
+# The factor scales these elements in WHATEVER phase carries them, including
+# the override-only PGM minerals (native-pgm, sperrylite, laurite), where it
+# lifts the per-kg price weight above the phase's own stoichiometry (2.000
+# for native-pgm, 1.132 for sperrylite at a factor of 2).  AsteroidCatalog
+# describes it as the PGM fraction of a METAL phase, so on any other phase
+# it is a monetary sensitivity, not an elemental yield or a refinery input;
+# which phases should take it is not yet defined (General_Research rc-994).
 RARE_METAL_ELEMENTS: set = {
     "platinum", "palladium", "rhodium",
     "iridium",  "osmium",    "ruthenium",
@@ -1234,7 +1241,13 @@ def optimal_payload_mix(
     the hold is full or the feed runs out.
 
     Separation recovers `recovery` of each phase present in the feed; whatever
-    is not loaded is left at the asteroid.
+    is not loaded is left at the asteroid.  One scalar for every phase is a
+    process scenario, not a measured separation (economicspace passes 0.90).
+    The nearest comparator is a different process and feed: a lunar dry-
+    beneficiation testbed recovered 31.93% and 37.02% of the ilmenite in
+    LMS-1 and TMIA4 at 11.95% and 8.53% grade (Kulkarni et al. 2024, Table
+    5).  Phase-specific recoveries would apply before this price walk, with
+    this scalar path kept for reproducibility (General_Research rc-971).
 
     Returns value, blended $/kg, the chosen mix in kg, the mass fraction the
     best phase makes up, which is the natural read on how well concentrated

@@ -10,6 +10,138 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
+### 1.25.0 - 2026-12-03
+
+**The ammonia ceiling counts NH3, and the scenarios say what no buyer has
+said.** One number moves:
+
+- **Ammonia's Earth market, 1.6e11 → 1.945e11 kg/yr.** The row prices and
+  caps kilograms of NH3, but the ceiling was USGS's nitrogen content; it is
+  now converted at 17.0305/14.007 (rc-902). It moves `annual_market_kg` at
+  Earth surface only; in space ammonia sells into the propellant share.
+- **Carbonates** are dated to the MCS 2026 figure they cite (2026-02-06, was
+  2025-01-31) and labelled an aggregate scenario in `ref_price_source` and
+  `notes` (rc-1024).
+- **`notes`** on plagioclase (grade, product and the unlimited ceiling,
+  rc-1015), carbon and organics (what AsteroidCatalog's phases are, and that
+  their sale is a scenario, rc-930).
+
+Comments only, no output: a block after the class shares, "the allocations
+are not orders", gives for each in-space destination what the record shows
+of use, product and offers and what a buyer case would need, every
+allocation and utility kept as a scenario (rc-977, rc-980, rc-1010, rc-1027
+to rc-1040, rc-1048, rc-1062 to rc-1077, rc-1079 to rc-1082, rc-1085,
+rc-1088 to rc-1092, rc-1099, rc-1101 to rc-1104); the Earth ceilings' 1e15
+and 1e12 rows called sentinels (rc-824, rc-929), chromium's cap called ore,
+not metal (rc-892), iron's pig-iron cap a substitution scenario (rc-941);
+the trace metals' saleable products (rc-1055 to rc-1059), the titanium,
+chromite and magnetite routes (rc-1060, rc-1086, rc-1093), graphite (rc-1087);
+the taenite/kamacite ratios beside Gilmour & Herd (rc-433), Xe kamacite's
+Ni (rc-1045), the 500 t LEO row (rc-381); and in `cargo.py` the recovery
+scalar (rc-971) and the PGM-enrichment scope (rc-994), neither moving a
+float. CITATIONS.md lists the comparators, and records that the
+`metals-2026-10-07` snapshot's source and date are inherited labels
+(rc-702, open).
+
+In the re-recorded `tests/data/prices-2026-10-07/` fixtures:
+`annual_market_kg` for ammonia at Earth surface; carbonates'
+`ref_price_date` and `ref_price_source`; `notes` for carbon, carbonates,
+organics and plagioclase; and the stamp. No price moves.
+
+### 1.24.0 - 2026-12-03
+
+**Six reference prices and six world-production ceilings move to USGS
+Mineral Commodity Summaries 2026's 2025e figures**, the latest annual
+estimate and the basis the precious- and base-metal ceilings already use
+(General_Research rc-528, rc-530 to rc-533, rc-541, rc-881, rc-888, rc-891,
+rc-900, rc-901, rc-920).
+
+| row | was $/kg | now $/kg | series (MCS 2026, 2025e) |
+|---|---:|---:|---|
+| chromium | 11.00 | 13.01 | U.S. chromium metal, gross weight, $5.90/lb (p. 66) |
+| titanium | 13.00 | 12.00 | U.S. sponge imports, landed duty-paid (pp. 196-197) |
+| sulfur | 0.10 | 0.18 | U.S. f.o.b. mine and/or plant, $180/t (p. 182) |
+| molybdenum | 44.00 | 51.00 | U.S. 57% Mo oxide, per kg contained Mo (pp. 130-131) |
+| germanium | 2,500 | 4,100 | European, min. 99.999% metal (p. 88) |
+| rhenium | 1,500 | 2,600 | 99.99% metal pellets (p. 156) |
+
+Their `ref_price_date` is MCS 2026's publication, 2026-02-06, and
+`ref_price_source` names each series. Chromium is no longer called
+aluminothermic, which no source said.
+
+| ceiling | was | now (2025e) |
+|---|---:|---:|
+| ammonia | 150 Mt N | 160 Mt N, plant production (p. 136) |
+| chromium | 47 Mt | 51 Mt chromite ore, gross weight (p. 66) |
+| titanium | 320,000 t | 370,000 t sponge (p. 197) |
+| tungsten | 81,000 t | 85,000 t W content (p. 201) |
+| gallium | 760 t | 900 t primary low-purity (p. 83) |
+| rhenium | 62 t | 81 t mined, primary only (p. 157) |
+
+Germanium's 140 t stays: no USGS edition publishes a world total, and its
+note now calls it a scenario beside World Mining Data 2026's 150 t for 2024
+(rc-542). Ammonia's price stays at its 2024 Green Markets figure (rc-921).
+
+In the re-recorded `tests/data/prices-2026-10-07/` fixtures, the six priced
+rows move `ref_price_usd_per_kg`, `ref_price_date`, `ref_price_source`,
+`notes` and `terrestrial_price_usd_per_kg` everywhere. `price_usd_per_kg`
+moves at Earth surface for all six, and in space for the three used there,
+by exactly the terrestrial change (chromium +$2.01, sulfur +$0.08, titanium
+-$1.00; at most 0.16% of the price, sulfur at LEO, and about 0.001% at
+Mars surface). Germanium, rhenium
+and molybdenum ship home at $0 in space either way. `annual_market_kg` moves
+at Earth surface for all six ceilings and in space for the three shipped
+home (gallium, rhenium, tungsten). In Earth's price order rhenium passes
+silver and chromium passes titanium. A consumer valuing chromite, ilmenite,
+daubreelite or the sulfides by their yields sees the element moves.
+
+### 1.23.1 - 2026-12-03
+
+**Rows whose figure was a scenario, a proxy or an ideal formula now say so,
+beside a cited comparator. No number moves.** From General_Research's
+citation candidates:
+
+- **`ref_price_source` names the figure** on seven rows instead of the
+  generic series label: gallium (USGS MCS 2025's high-purity import series,
+  2024e), ammonia (Green Markets Gulf Coast FOB, 2024), phosphorus and CO2
+  (scenarios with no recorded trade source), merrillite and chlorapatite
+  (a phosphate-rock proxy) and hibonite (a bulk-rock sensitivity) (rc-887,
+  rc-909, rc-914, rc-921, rc-1001, rc-1005).
+- **`notes`** on 16 rows: those seven, with their comparators (China's 2024
+  yellow-phosphorus average, the S&P and St. Johns County CO2 prices, MCS
+  2026's gallium customs series and 2025e ammonia); CO2 as process feed,
+  not cabin gas (rc-978); the CO2 and NH3 densities as solids of unrecorded
+  source, material volume rather than a tank's (rc-975); olivine's 3.32 as a
+  representative Mg-rich olivine, not the end-members' midpoint (rc-948);
+  magnetite, chromite and ilmenite as ideal formulas beside the returned
+  Bennu assays (rc-1096 to rc-1098); troilite, niningerite and daubreelite
+  beside EH3 grain assays (rc-1042 to rc-1044); pentlandite's equimolar
+  Fe-Ni formula and why it carries no cobalt (rc-989); schreibersite's
+  Fe2NiP as a grade scenario (rc-1021); the two phosphates' P yields as
+  ideal contained P beside L-chondrite means (rc-1041).
+- **`notes`** on five more rows: olivine's 0.10 kg Fe/kg as a modelling
+  assumption, not Fo90, whose ideal formula holds 0.0760 (rc-947); the
+  0.07 shared by pyroxene and orthopyroxene as a scenario beside Itokawa's
+  high- and low-Ca pyroxene (rc-949); carbonates' 0.44 as calcite's CO2, an
+  end-member scenario beside Ryugu's and Bennu's dolomite-rich grain counts
+  (rc-950); and pyrrhotite's ideal Fe7S8 as a profile with no nickel beside
+  measured grains (rc-988).
+
+Comments only, no output: molybdenum's world-production ceiling cites MCS
+2026's 2025e figure (rc-869); the nickel-iron trace metals are a nominal
+scenario beside Chabot & Zhang's IIIAB statistics and Hidaka et al.'s Cape
+York Mo (rc-877); GEO ammonia's 0.40 beside the ATS-4 resistojet flight
+(rc-976); Mars surface CO2 as Gale's measured 95.1%, distinct from the
+636 Pa mean-radius reference, beside the MARCO POLO collection test
+(rc-979); lunar aluminium as deferred (rc-1100); and the precious- and
+base-metal world-production ceilings as mine-output scale proxies, beside
+2025 supply, recycling and demand and the exchange delivery terms (rc-1030,
+rc-1032, rc-1050 to rc-1054).
+
+In the re-recorded `tests/data/prices-2026-10-07/` fixtures only
+`ref_price_source` (7 rows), `notes` (21 rows) and the stamp move; every
+price, yield and value column is identical to 1.23.0.
+
 ### 1.23.0 - 2026-12-03
 
 **spacecost v0.19.0 → v0.23.0, and Mars surface prices fall about a quarter.**
@@ -195,6 +327,25 @@ come from and what a table's date means:
 code.
 
 ## Package releases
+
+### 0.10.0 - 2026-12-03
+
+Data contracts **1.23.1**, **1.24.0** and **1.25.0**, above; 0.9.1 was
+never tagged and is folded in here. 1.25.0 converts the ammonia ceiling to
+NH3 mass and labels the in-space allocations and Earth product routes as
+scenarios beside their comparators. 1.24.0 moves six reference prices and six
+world-production ceilings to USGS MCS 2026's 2025e figures, with the
+fixtures re-recorded; `_MCS_2026_DATE` dates those price rows. 1.23.1 moved
+no number: notes, `ref_price_source` labels, comments and CITATIONS.md from
+33 General_Research candidates and part of two more (rc-672, rc-975). `_SOURCE_BY_ROW` holds the row-specific source labels, asserted at
+import to name only priced rows, and `tests/test_tables.py` checks each
+labelled row carries its own. CITATIONS.md adds the comparators' full
+references and records what Johnson Matthey's FAQ says of its base prices
+(sponge form, four settings a weekday, reuse by written consent; rc-672,
+still open). The README pins `v0.10.0` and its download example names
+`prices-2026-12-02b`, the latest published release (contract 1.23.0);
+economicspace sees these numbers once a `prices-*` release is built from
+this tag.
 
 ### 0.9.0 - 2026-12-03
 
