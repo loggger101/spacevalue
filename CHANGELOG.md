@@ -166,6 +166,17 @@ code.
 
 ## Package releases
 
+### 0.8.10 - 2026-12-02
+
+A new quote snapshot, `metals-2026-12-02`, recorded with `spacevalue quotes
+record` from the 2026-12-01 closes: gold $3,627.70/oz (was $4,007.90 on
+2026-10-23), silver $42.80, platinum $1,294.80, palladium $882.80, copper
+$5.504/lb. It is the source of `prices-2026-12-02`, the first price release
+whose manifest names its source commit (0.8.8). Built here from it, all eight
+tables pass `check-release`. The README pins `v0.8.10` and points its
+download example at `prices-2026-12-02`. Data contract unchanged at 1.22.1;
+the model moves no value, and the fixtures and older snapshots are untouched.
+
 ### 0.8.9 - 2026-12-01
 
 `spacevalue quotes record` refuses, exit 1, unless the package runs from a
