@@ -10,6 +10,36 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
+### 1.23.0 - 2026-12-03
+
+**spacecost v0.19.0 → v0.23.0, and Mars surface prices fall about a quarter.**
+Nothing in this repository's tables changed. Two spacecost changes reach the
+delivered prices:
+
+- **Mars surface $186,307 → $140,732/kg** (spacecost 0.23.0). The 0.30
+  entry-to-rover fraction already discards the descent stage, so the
+  separate 800 m/s landing burn after it is gone (General_Research rc-981),
+  and the entry system the landing throws away is priced as heat shield,
+  structure and the rest, each at its own rate, instead of all at the heat
+  shield rate (rc-982). The route is now 3,600 m/s, then entry and landing.
+- **LOX $0.37 → $0.327/kg** (spacecost 0.21.0) makes the tug's fuel cheaper,
+  so every other in-space destination falls by under 0.001%: GTO
+  $5,168.41, GEO $8,461.96, cislunar $7,236.49 (was $7,236.54, so the
+  README's rounded figure is now 7,236), lunar surface $48,226.76, Mars
+  orbit $9,154.07. LEO and the downlegs do not move.
+
+In the re-recorded `tests/data/prices-2026-10-07/` fixtures two columns move,
+`price_usd_per_kg` and `price_before_processing_usd_per_kg`, on the 43 rows
+used in space, plus the stamp. At Mars surface those rows fall 24.5% to
+26.2% (median 24.8%); at the other in-space destinations by 3e-6 to 1.1e-4 of
+their price. Rows shipped home, Earth surface and LEO do not move. At Mars
+surface gold, shipped home at $42,186.78, now sits above ammonia
+($55,689.56 → $42,017.13) and water ($46,373.72 → $34,980.03) in the
+table's price order. The `mars_surface` destination note now says powered
+descent is inside the entry fraction and how the entry system is priced.
+The cislunar witness in `test_cargo_market_class.py` follows the shielding
+prices: $28,054,272 → $28,054,048 pooled, $32,062,025 → $32,061,769 per name.
+
 ### 1.22.1 - 2026-11-19
 
 **The destination notes name their sources. No number moves.** The `notes`
@@ -165,6 +195,16 @@ come from and what a table's date means:
 code.
 
 ## Package releases
+
+### 0.9.0 - 2026-12-03
+
+Data contract **1.23.0**, above: spacecost is pinned at `v0.23.0`, was
+`v0.19.0`, and its Mars surface chain moves every price used in space at Mars
+surface; the other in-space destinations move by under 0.001%. The fixtures,
+the README's delivered prices and the cargo witness are re-recorded with it,
+and the README pins `v0.9.0`. The only code change is the `mars_surface` destination note,
+which read the landing burn spacecost no longer has. economicspace sees this
+once it repins this tag and a `prices-*` release built from it.
 
 ### 0.8.10 - 2026-12-02
 

@@ -318,7 +318,13 @@ to rc-771). The delta-v rows themselves are spacecost's, cited there.
   (spacecost's low-Mars-orbit TEI row), not a DRA figure.
 - **Edquist et al. 2022**, Table 3 (PDF p. 14): the entry masses behind the 28.5% (MSL) and 30.5% (Perseverance)
   entry-to-rover ratios, with the rover masses from JPL's MSL fact sheet and
-  NASA's Mars 2020 flight-mechanics paper (spacecost `delivery.py`).
+  NASA's Mars 2020 flight-mechanics paper (spacecost `delivery.py`). Since
+  spacecost 0.23.0 that ratio is the whole landing, powered descent included
+  (General_Research rc-981).
+- **Dwyer Cianciolo et al. 2020**, *Human Mars Entry, Descent, and Landing
+  Architecture Study: Phase 3 Summary*, NTRS 20200002905, Table 5 (p. 10):
+  the heat shield and structure shares of the mass a Mars landing discards,
+  which spacecost 0.23.0 prices at their own rates (rc-982).
 - **NASA-CR-195527**, Table 2.1 (3,140 m/s TLI from a 185 km orbit), and
   **Benson, Asher & Reese 2025**, NTRS 20250000718, slide 5 (400-450 m/s TLI
   to NRHO): the two halves of the cislunar sum, from different missions.
