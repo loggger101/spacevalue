@@ -117,7 +117,7 @@ class MineralValueConfig:
     #                     it is the only destination that discounts the
     #                     METALS rather than the volatiles.
     #   "cislunar"      - sold at a lunar-vicinity (NRHO) depot, worth the
-    #                     larger launch cost avoided ($7,237/kg, derived).
+    #                     larger launch cost avoided ($7,236/kg, derived).
     #                     Also the CHEAPEST of the orbital options to reach
     #                     from an asteroid; see Module 4's return-Δv model.
     #   "lunar_surface", sold at a Moon base.  $48,227/kg: nearest
@@ -129,9 +129,10 @@ class MineralValueConfig:
     #                     no entry-survival fraction and, crucially, competes
     #                     with EARTH freight rather than with the Martian
     #                     crust; see IN_SPACE_UTILITY_BY_DESTINATION.
-    #   "mars_surface"  - sold at a Mars base.  $186,307/kg: the atmosphere
-    #                     brakes most of the arrival, but the tug, aeroshell and
-    #                     lander are all expended (85% of the price).
+    #   "mars_surface"  - sold at a Mars base.  $140,732/kg: the atmosphere
+    #                     brakes most of the arrival, but the tug and the whole
+    #                     entry system, descent stage included, are expended
+    #                     (85% of the price; spacecost 0.23.0, rc-981, rc-982).
     #
     # The two surface figures are MARGINAL-TRANSPORT LOWER BOUNDS.  They
     # price the propellant and stages needed to move a kilogram, on the
@@ -178,7 +179,7 @@ class MineralValueConfig:
     # What each contract changed is CHANGELOG.md, not this comment: the
     # dashboard economicspace builds scrapes a field's comment block as its
     # help, and a changelog here was once 267 lines of it.
-    pipeline_version: str = "1.22.1"
+    pipeline_version: str = "1.23.0"
 
     # ─── DISPLAY ─────────────────────────────────────────────────────────────
     preview_rows:      int = 20   # rows per table in the CLI preview
@@ -429,17 +430,21 @@ def _build_destination_notes() -> Dict[str, str]:
                          "Nothing enters the atmosphere, so unlike "
                          "mars_surface there is no entry-survival fraction "
                          "on top.",
-        "mars_surface":  f"TMI ({m_s[0]:,.0f} m/s), then aeroentry surviving "
+        "mars_surface":  f"TMI ({m_s[0]:,.0f} m/s), then entry, descent and "
+                         "landing as one step, landing "
                          f"{_entry_survival_pct('mars_surface'):.0f}% of entry "
                          "mass, about MSL's and Perseverance's "
                          "entry-to-rover ratios: 899 of 3,153 kg, 28.5%, "
                          "and 1,026 of 3,369 kg, 30.5% (entry masses, "
                          "Edquist et al. 2022, Table 3; rover masses, JPL's "
                          "MSL fact sheet and NASA's Mars 2020 "
-                         "flight-mechanics paper), then "
-                         f"{m_s[1]:,.0f} m/s of "
-                         "retropropulsion.  Mars is far but its atmosphere "
-                         "does most of the braking for free.",
+                         "flight-mechanics paper).  Powered descent is "
+                         "inside that ratio, so no separate landing burn is "
+                         "charged, and the discarded entry system is priced "
+                         "as heat shield, structure and the rest, each at its "
+                         "own rate (EDLAS Phase 3, Table 5; spacecost 0.23.0, "
+                         "General_Research rc-981, rc-982).  Mars is far but "
+                         "its atmosphere does most of the braking for free.",
     }
 
 
@@ -664,7 +669,7 @@ IN_SPACE_UTILITY_DEFAULT = 0.0
 #
 # So the correction runs mostly DOWNWARD, and hardest at the destination that
 # is furthest away, which inverts the naive reading of the price table above.
-# Mars has the dearest freight ($186,307/kg) AND the poorest market for bulk
+# Mars has the dearest freight ($140,732/kg) AND the poorest market for bulk
 # asteroid material, because a settlement with an atmosphere and a crust makes
 # its own water, carbon and rock.  Do not "fix" that by raising these back up:
 # the high delivered cost is what Earth would pay, and the low utility is the
