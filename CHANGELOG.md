@@ -10,7 +10,7 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
-### 1.23.0 - 2026-12-02
+### 1.23.0 - 2026-12-03
 
 **spacecost v0.19.0 → v0.23.0, and Mars surface prices fall about a quarter.**
 Nothing in this repository's tables changed. Two spacecost changes reach the
@@ -196,7 +196,7 @@ code.
 
 ## Package releases
 
-### 0.9.0 - 2026-12-02
+### 0.9.0 - 2026-12-03
 
 Data contract **1.23.0**, above: spacecost is pinned at `v0.23.0`, was
 `v0.19.0`, and its Mars surface chain moves every price used in space at Mars
