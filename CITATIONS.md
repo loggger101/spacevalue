@@ -261,6 +261,20 @@ engineering allowances; none has the same feed and product boundary.
     calcium-aluminum-rich inclusions in primitive CO3.0-3.1 chondrites*,
     Meteorit. Planet. Sci., <https://doi.org/10.1111/maps.13473>, Fig. 3(e,
     f): hibonite in a ~50 um multiphase inclusion (rc-1005).
+  - Nakamura, T., et al. (2014), *Mineral chemistry of MUSES-C Regio from
+    Itokawa dust particles*, Meteorit. Planet. Sci. 49(2), 215-227,
+    <https://doi.org/10.1111/maps.12247>, Table 1, p. 219: Itokawa olivine
+    Fa28.4 and pyroxene FeO, beside the olivine and pyroxene iron yields
+    (rc-947, rc-949); with the atomic weights of Prohaska, T., et al.
+    (2022), *Standard atomic weights of the elements 2021 (IUPAC Technical
+    Report)*, Pure Appl. Chem. 94(5), 573-600,
+    <https://doi.org/10.1515/pac-2019-0603>, Table 1.
+  - Mahlke, M., et al. (2026), *Carbonates in Ryugu and Bennu with
+    MicrOmega*, Planet. Sci. J. 7(5), 114,
+    <https://doi.org/10.3847/PSJ/ae6643>, p. 5: carbonate grain counts by
+    species, beside the carbonates' calcite CO2 (rc-950).
+  - Harrison et al. 2025, Holt & Herd 2022 and Righter et al. 2026 (above)
+    also give the pyrrhotite Ni beside its ideal Fe7S8 (rc-988).
 - **Lee, C.-T. A. (2003)**, *Compositional variation of density and seismic
   velocities in natural peridotites at STP conditions*, J. Geophys. Res.
   108(B9), 2441, <https://doi.org/10.1029/2003JB002413>, Table 4: forsterite
@@ -390,6 +404,25 @@ Cited in code comments beside a value they explain; none reaches a value.
   900-1,200 kt/yr, precise figure unknown); and Metropolitan Utilities
   District (Omaha), *Schedule W-3*, effective 2 Jan 2026 (an industrial
   water tariff beside the earth-surface water scenario).
+- **Beside the precious- and base-metal ceilings**, which take world mine
+  output as a scale proxy (General_Research rc-1030, rc-1032, rc-1050 to
+  rc-1054), the 2025 flows they are not, and the exchange delivery terms
+  that apply only to physical settlement:
+  - World Platinum Investment Council, *Platinum Quarterly Q3 2026* (Metals
+    Focus, 18 November 2026), Table 7; and London Platinum and Palladium
+    Market, *Good Delivery Rules*, section 2.2.
+  - Johnson Matthey, *PGM Market Report* (May 2026), p. 30 (palladium).
+  - World Gold Council, *Gold Demand Trends Full Year 2025*, Table 1; and
+    CME Group, COMEX Rulebook Chapter 113 (Rule 113101).
+  - The Silver Institute and Metals Focus, *World Silver Survey 2026*,
+    Appendix 1; and COMEX Rulebook Chapter 112 (Rule 112101).
+  - Cobalt Institute and Benchmark Mineral Intelligence, *Cobalt Market
+    Report 2025* (May 2026), Fig. 7; and the LME cobalt physical contract
+    specifications.
+  - International Copper Study Group, forecast press release, 23 April 2026,
+    p. 2; and COMEX Rulebook Chapter 111 (Rule 111101).
+  - International Nickel Study Group, press release, 13 October 2026; and
+    the LME nickel contract specifications and approved brands.
 - **Uses beside the volatile rows and utilities** (General_Research rc-976,
   rc-978, rc-979, rc-1100), none a utility fraction or a demand:
   - Shaw, R., Pugmire, T. K. & Callens, R. A. (1969), *Ammonia Resistojet

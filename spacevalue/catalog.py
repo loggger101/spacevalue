@@ -1007,7 +1007,34 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     "iridium":        7.5e3,      # ~7.5 t
     "rhodium":        2.3e4,      # ~23 t
     "ruthenium":      3.0e4,      # ~30 t
-    "platinum":       1.7e5,      # ~170 t mined, 2025e (USGS MCS 2026)
+    # Platinum, palladium, gold, silver and the three base metals below:
+    # world mine output is a gross SCALE proxy for the Earth market, not what
+    # buyers would take of an asteroid supplier's metal, and no offtake or
+    # market share is modelled (General_Research rc-1030, rc-1032, rc-1050
+    # to rc-1054).  The flows it is not, for comparison, all 2025:
+    #   platinum   173 t mined, 52 t recycled, 273 t demand (WPIC Platinum
+    #              Quarterly Q3 2026, Table 7);
+    #   palladium  205.0 t primary, 97.4 t secondary, 315.3 t demand
+    #              (Johnson Matthey PGM Market Report 2026, p. 30);
+    #   gold       3,671.6 t mined, 1,404.3 t recycled, 5,002.3 t demand,
+    #              of it 2,175.3 t investment, 863.3 t central banks, 1,638.0
+    #              t jewellery and 322.8 t technology (World Gold Council,
+    #              Gold Demand Trends FY 2025, Table 1);
+    #   silver     26,331 t mined, 6,145 t recycled, 35,166 t demand, 20,446 t
+    #              of it industrial (World Silver Survey 2026, Appendix 1);
+    #   cobalt     270 kt mined, 276 kt demand in all forms, ~77 kt of it as
+    #              refined metal (Cobalt Institute, Cobalt Market Report
+    #              2025, Fig. 7);
+    #   copper     23.197 Mt mined, 28.656 Mt refined, 28.201 Mt refined use
+    #              (ICSG forecast release, April 2026, p. 2);
+    #   nickel     3.875 Mt primary production, 3.577 Mt use (INSG, October
+    #              2026).
+    # Selling into the exchange is a further condition: LPPM good delivery
+    # (99.95% Pt), COMEX Rules 111101, 112101 and 113101 (Grade 1 cathode,
+    # 999 Ag, 995 Au) and LME (99.80% Ni, 99.8% Co), each with approved
+    # brands.  Those apply to physical settlement only; the reference prices
+    # here are benchmarks, not a delivery.
+    "platinum":       1.7e5,     # ~170 t mined, 2025e (USGS MCS 2026)
     "palladium":      1.9e5,      # ~190 t mined, 2025e (USGS MCS 2026)
     "gold":           3.3e6,      # ~3,300 t mined, 2025e (USGS MCS 2026)
     "silver":         2.6e7,      # ~26,000 t mined, 2025e (USGS MCS 2026, Silver), mine output and not demand (rc-523)
@@ -1018,7 +1045,7 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     "iron":           1.3e12,     # world pig-iron production, 1,300 Mt 2025e (USGS MCS 2026)
     # v1.11.0, USGS MCS 2025 world production for 2024, rounded (molybdenum
     # now cites MCS 2026, below)
-    "germanium":     1.4e5,      # ~140 t refinery
+    "germanium":      1.4e5,      # ~140 t refinery
     "rhenium":        6.2e4,      # ~62 t
     "gallium":        7.6e5,      # ~760 t primary
     "tungsten":       8.1e7,      # ~81,000 t
@@ -2116,7 +2143,15 @@ MINERAL_REFERENCE: List[dict] = [
         "ref_price_usd_per_kg":  0.02,           # US crushed stone, $18.50/t 2025e (USGS MCS 2026)
         "ref_price_date":        _NEW_ROW_PRICE_DATE,
         "notes":                 "Calcite, dolomite, breunnerite: 2-5 wt% of CI "
-                                 "chondrites.  Calcining releases the CO2.",
+                                 "chondrites.  Calcining releases the CO2.  0.44 "
+                                 "is calcite's stoichiometric CO2 (0.4397), an "
+                                 "end-member scenario for a generic carbonate: "
+                                 "ideal dolomite gives 0.4773, and calcite is "
+                                 "only 7% and 4% of the carbonate grains detected "
+                                 "on Ryugu and Bennu, dolomite and breunnerite "
+                                 "the rest (Mahlke et al. 2026, p. 5; grain "
+                                 "counts, not masses).  Contained CO2, before "
+                                 "gas recovery.",
     },
 
     # ══════════════════════════════════════════════════════════════════════
@@ -2159,7 +2194,13 @@ MINERAL_REFERENCE: List[dict] = [
     _new_mineral("pyrrhotite", "Fe7S8", 4.61, {"iron": 0.604, "sulfur": 0.396},
                  None,
                  "The Fe(1-x)S sulfide of CI, CM and Tagish Lake, where "
-                 "troilite is the ordinary chondrites'.  Yields Fe and S."),
+                 "troilite is the ordinary chondrites'.  Yields Fe and S at "
+                 "ideal Fe7S8, a simplified valuation profile with no nickel: "
+                 "measured grains carry 1.0-1.5 wt% Ni in Orgueil, Ivuna and "
+                 "Ryugu (Harrison et al. 2025, Table 2), 1.63 +/- 1.32 in "
+                 "Tagish Lake (Holt & Herd 2022) and 0.63-1.48 in Bennu "
+                 "(Righter et al. 2026, Table 4).  Phase chemistry, not a "
+                 "saleable yield."),
     # (Fe4.5Ni4.5)S8: Fe 251.303, Ni 264.119, S 256.48 of 771.902.
     _new_mineral("pentlandite", "(Fe,Ni)9S8", 4.80,
                  {"iron": 0.326, "nickel": 0.342, "sulfur": 0.332}, None,
@@ -2347,10 +2388,16 @@ MINERAL_REFERENCE: List[dict] = [
         # 4.380 g/cm3 at STP, whose midpoint is 3.801 (General_Research
         # rc-948).  No sample or composition is recorded behind 3.32.
         "density_gcm3":          3.32,           # representative Mg-rich olivine
-        "yields": {"iron": 0.10},                # Fo90 mean Fe content
+        "yields": {"iron": 0.10},                # assumption; ideal Fo90 is 0.0760
         "ref_price_usd_per_kg":  0.05,           # industrial olivine sand
         "ref_price_date":        _REF_PRICE_DATE,
-        "notes":                 "Mg-Fe silicate.  Fa10 mean; bulk industrial use only.  "
+        "notes":                 "Mg-Fe silicate; bulk industrial use only.  Its "
+                                 "0.10 kg Fe/kg is a modelling assumption with no "
+                                 "recorded calibration, not Fo90: ideal "
+                                 "Mg1.8Fe0.2SiO4 holds 0.0760 (IUPAC 2021 atomic "
+                                 "weights), and Itokawa's olivine, Fa28.4 "
+                                 "(Nakamura et al. 2014, Table 1), about 0.20.  "
+                                 "Contained iron, before any recovery.  "
                                  "Density 3.32 is a representative Mg-rich "
                                  "olivine, with no recorded sample (forsterite "
                                  "3.222, fayalite 4.380 g/cm3 at STP, Lee 2003).",
@@ -2363,7 +2410,12 @@ MINERAL_REFERENCE: List[dict] = [
         "yields": {"iron": 0.07},
         "ref_price_usd_per_kg":  0.05,
         "ref_price_date":        _REF_PRICE_DATE,
-        "notes":                 "Mg-Fe-Ca chain silicate.",
+        "notes":                 "Mg-Fe-Ca chain silicate; the high-Ca pyroxene.  "
+                                 "0.07 kg Fe/kg is a scenario shared with "
+                                 "orthopyroxene, not calibrated to either: "
+                                 "Itokawa's high-Ca pyroxene averages 5.52 wt% "
+                                 "FeO, 4.29 wt% Fe (Nakamura et al. 2014, Table "
+                                 "1).  Contained iron, before any recovery.",
     },
     {   # ── Orthopyroxene ────────────────────────────────────────────────
         "name":                  "orthopyroxene",
@@ -2373,7 +2425,12 @@ MINERAL_REFERENCE: List[dict] = [
         "yields": {"iron": 0.07},
         "ref_price_usd_per_kg":  0.05,
         "ref_price_date":        _REF_PRICE_DATE,
-        "notes":                 "Mg-Fe end of the pyroxene series.",
+        "notes":                 "Mg-Fe end of the pyroxene series; the low-Ca "
+                                 "pyroxene.  0.07 kg Fe/kg is a scenario shared "
+                                 "with pyroxene, not calibrated to either: "
+                                 "Itokawa's low-Ca pyroxene averages 15.10 wt% "
+                                 "FeO, 11.74 wt% Fe (Nakamura et al. 2014, Table "
+                                 "1).  Contained iron, before any recovery.",
     },
     {   # ── Enstatite ────────────────────────────────────────────────────
         "name":                  "enstatite",

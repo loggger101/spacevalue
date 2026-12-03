@@ -32,8 +32,15 @@ citation candidates:
   Bennu assays (rc-1096 to rc-1098); troilite, niningerite and daubreelite
   beside EH3 grain assays (rc-1042 to rc-1044); pentlandite's equimolar
   Fe-Ni formula and why it carries no cobalt (rc-989); schreibersite's
-  Fe2NiP as a grade scenario (rc-1021); and the two phosphates' P yields as
+  Fe2NiP as a grade scenario (rc-1021); the two phosphates' P yields as
   ideal contained P beside L-chondrite means (rc-1041).
+- **`notes`** on five more rows: olivine's 0.10 kg Fe/kg as a modelling
+  assumption, not Fo90, whose ideal formula holds 0.0760 (rc-947); the
+  0.07 shared by pyroxene and orthopyroxene as a scenario beside Itokawa's
+  high- and low-Ca pyroxene (rc-949); carbonates' 0.44 as calcite's CO2, an
+  end-member scenario beside Ryugu's and Bennu's dolomite-rich grain counts
+  (rc-950); and pyrrhotite's ideal Fe7S8 as a profile with no nickel beside
+  measured grains (rc-988).
 
 Comments only, no output: molybdenum's world-production ceiling cites MCS
 2026's 2025e figure (rc-869); the nickel-iron trace metals are a nominal
@@ -41,10 +48,13 @@ scenario beside Chabot & Zhang's IIIAB statistics and Hidaka et al.'s Cape
 York Mo (rc-877); GEO ammonia's 0.40 beside the ATS-4 resistojet flight
 (rc-976); Mars surface CO2 as Gale's measured 95.1%, distinct from the
 636 Pa mean-radius reference, beside the MARCO POLO collection test
-(rc-979); and lunar aluminium as deferred (rc-1100).
+(rc-979); lunar aluminium as deferred (rc-1100); and the precious- and
+base-metal world-production ceilings as mine-output scale proxies, beside
+2025 supply, recycling and demand and the exchange delivery terms (rc-1030,
+rc-1032, rc-1050 to rc-1054).
 
 In the re-recorded `tests/data/prices-2026-10-07/` fixtures only
-`ref_price_source` (7 rows), `notes` (16 rows) and the stamp move; every
+`ref_price_source` (7 rows), `notes` (21 rows) and the stamp move; every
 price, yield and value column is identical to 1.23.0.
 
 ### 1.23.0 - 2026-12-03
@@ -236,8 +246,8 @@ code.
 ### 0.9.1 - 2026-12-03
 
 Data contract **1.23.1**, above: notes, `ref_price_source` labels, comments
-and CITATIONS.md from 22 General_Research citation candidates and part of
-two more (rc-672, rc-975); no number moves. `_SOURCE_BY_ROW` holds the row-specific source labels, asserted at
+and CITATIONS.md from 33 General_Research candidates and part of two more
+(rc-672, rc-975); no number moves. `_SOURCE_BY_ROW` holds the row-specific source labels, asserted at
 import to name only priced rows, and `tests/test_tables.py` checks each
 labelled row carries its own. CITATIONS.md adds the comparators' full
 references and records what Johnson Matthey's FAQ says of its base prices
