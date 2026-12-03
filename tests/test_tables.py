@@ -74,6 +74,18 @@ def test_every_row_says_where_it_was_priced(tables, dest):
     assert set(tables[dest]["delivery_destination"]) == {dest}
 
 
+@pytest.mark.parametrize("dest", DESTS)
+def test_a_labelled_reference_row_carries_its_own_source(tables, dest):
+    """A row `_SOURCE_BY_ROW` names says what its figure is, at every
+    destination; no other row borrows one of those labels."""
+    t = tables[dest].set_index("name")["ref_price_source"]
+    for name, label in catalog._SOURCE_BY_ROW.items():
+        assert t[name] == label, name
+    labels = set(catalog._SOURCE_BY_ROW.values())
+    others = t.drop(index=list(catalog._SOURCE_BY_ROW))
+    assert not set(others) & labels
+
+
 def test_every_in_space_destination_has_a_demand_row():
     in_space = [d for d, legs in catalog._DELIVERY_LEGS.items() if legs is not None]
     assert sorted(set(in_space) - set(catalog.IN_SPACE_ANNUAL_DEMAND_KG)) == []

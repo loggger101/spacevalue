@@ -10,6 +10,43 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
+### 1.23.1 - 2026-12-03
+
+**Rows whose figure was a scenario, a proxy or an ideal formula now say so,
+beside a cited comparator. No number moves.** From General_Research's
+citation candidates:
+
+- **`ref_price_source` names the figure** on seven rows instead of the
+  generic series label: gallium (USGS MCS 2025's high-purity import series,
+  2024e), ammonia (Green Markets Gulf Coast FOB, 2024), phosphorus and CO2
+  (scenarios with no recorded trade source), merrillite and chlorapatite
+  (a phosphate-rock proxy) and hibonite (a bulk-rock sensitivity) (rc-887,
+  rc-909, rc-914, rc-921, rc-1001, rc-1005).
+- **`notes`** on 16 rows: those seven, with their comparators (China's 2024
+  yellow-phosphorus average, the S&P and St. Johns County CO2 prices, MCS
+  2026's gallium customs series and 2025e ammonia); CO2 as process feed,
+  not cabin gas (rc-978); the CO2 and NH3 densities as solids of unrecorded
+  source, material volume rather than a tank's (rc-975); olivine's 3.32 as a
+  representative Mg-rich olivine, not the end-members' midpoint (rc-948);
+  magnetite, chromite and ilmenite as ideal formulas beside the returned
+  Bennu assays (rc-1096 to rc-1098); troilite, niningerite and daubreelite
+  beside EH3 grain assays (rc-1042 to rc-1044); pentlandite's equimolar
+  Fe-Ni formula and why it carries no cobalt (rc-989); schreibersite's
+  Fe2NiP as a grade scenario (rc-1021); and the two phosphates' P yields as
+  ideal contained P beside L-chondrite means (rc-1041).
+
+Comments only, no output: molybdenum's world-production ceiling cites MCS
+2026's 2025e figure (rc-869); the nickel-iron trace metals are a nominal
+scenario beside Chabot & Zhang's IIIAB statistics and Hidaka et al.'s Cape
+York Mo (rc-877); GEO ammonia's 0.40 beside the ATS-4 resistojet flight
+(rc-976); Mars surface CO2 as Gale's measured 95.1%, distinct from the
+636 Pa mean-radius reference, beside the MARCO POLO collection test
+(rc-979); and lunar aluminium as deferred (rc-1100).
+
+In the re-recorded `tests/data/prices-2026-10-07/` fixtures only
+`ref_price_source` (7 rows), `notes` (16 rows) and the stamp move; every
+price, yield and value column is identical to 1.23.0.
+
 ### 1.23.0 - 2026-12-03
 
 **spacecost v0.19.0 → v0.23.0, and Mars surface prices fall about a quarter.**
@@ -195,6 +232,18 @@ come from and what a table's date means:
 code.
 
 ## Package releases
+
+### 0.9.1 - 2026-12-03
+
+Data contract **1.23.1**, above: notes, `ref_price_source` labels, comments
+and CITATIONS.md from 22 General_Research citation candidates and part of
+two more (rc-672, rc-975); no number moves. `_SOURCE_BY_ROW` holds the row-specific source labels, asserted at
+import to name only priced rows, and `tests/test_tables.py` checks each
+labelled row carries its own. CITATIONS.md adds the comparators' full
+references and records what Johnson Matthey's FAQ says of its base prices
+(sponge form, four settings a weekday, reuse by written consent; rc-672,
+still open). The README pins `v0.9.1` and its download example names
+`prices-2026-12-02b`.
 
 ### 0.9.0 - 2026-12-03
 

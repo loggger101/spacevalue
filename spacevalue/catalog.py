@@ -179,7 +179,7 @@ class MineralValueConfig:
     # What each contract changed is CHANGELOG.md, not this comment: the
     # dashboard economicspace builds scrapes a field's comment block as its
     # help, and a changelog here was once 267 lines of it.
-    pipeline_version: str = "1.23.0"
+    pipeline_version: str = "1.23.1"
 
     # ─── DISPLAY ─────────────────────────────────────────────────────────────
     preview_rows:      int = 20   # rows per table in the CLI preview
@@ -750,6 +750,14 @@ IN_SPACE_UTILITY_BY_DESTINATION: Dict[str, Dict[str, float]] = {
         # v1.11.0.  The same two arguments: no factory for the metals, and no
         # crew, agriculture or chemistry for the rest.  Ammonia keeps some
         # value as resistojet propellant, which is the business GEO is in.
+        # The flight behind that use is ATS-4's ammonia resistojet (Shaw,
+        # Pugmire & Callens, AIAA 69-296): designed for geosynchronous
+        # stationkeeping, it ran 825 h and used 35% of a 3 lb load, but in
+        # the decaying elliptical orbit ATS-4 was left in, not at GEO.  It
+        # shows the application; nothing sizes a GEO ammonia market, and the
+        # 0.40 is a valuation scenario.  The 30 kW arcjet report (JPL Pub
+        # 90-4) is a performance comparator for a different thruster
+        # (General_Research rc-976).
         "chromium":         0.15, "titanium":     0.15, "schreibersite": 0.15,
         "chromite":         0.05, "ilmenite":     0.05, "carbonates":    0.05,
         "ammonia":          0.40, "carbon dioxide": 0.05,
@@ -833,6 +841,12 @@ IN_SPACE_UTILITY_BY_DESTINATION: Dict[str, Dict[str, float]] = {
         # every Fe-Ni phase beside it took 0.45.  Found by holding the table
         # to the families its own comments state; see _UTILITY_FAMILIES.
         "schreibersite":    0.45,
+        # Aluminium has no row: a lunar base does use qualified Al alloy (the
+        # Apollo LM's rigid structure; 2024-T3 in ESAS pressure-shell sizing,
+        # Belvin et al. 2006, AIAA 2006-7338, p. 10), but turning asteroid
+        # hibonite or plagioclase into alloy is deferred, so hibonite stays
+        # rock.  A market for it would need buyer lots or a deployment
+        # cadence and a qualified product route (General_Research rc-1100).
         "perovskite":       0.03, "hibonite":     0.03, "oldhamite":    0.03,
         "merrillite":       0.03, "chlorapatite": 0.03,
         # Precious metals stay at the base 0.00 and route down; see the
@@ -855,11 +869,19 @@ IN_SPACE_UTILITY_BY_DESTINATION: Dict[str, Dict[str, float]] = {
         "olivine":          0.02, "pyroxene":       0.02, "orthopyroxene": 0.02,
         "enstatite":        0.02, "plagioclase":    0.02, "spinel":        0.02,
         "phyllosilicates":  0.02, "oxides":         0.02, "silicates":     0.02,
-        # The atmosphere is 95.1% CO2 by volume at 636 Pa at the mean radius,
-        # 400-870 Pa with season (NASA NSSDCA Mars Fact Sheet).  Carbon is free
-        # on Mars, and Sabatier + electrolysis turns it and the local water into
-        # methane and onward feedstock, which is most of what "organics" would
-        # be for.
+        # The atmosphere is 95.1% CO2 by volume: Curiosity's annual mean at
+        # Gale crater, 0.951 +/- 0.003 (Trainer et al. 2019, Table 3), a site
+        # measurement whose corrections use Gale's 846 Pa annual mean.  636 Pa
+        # is a different figure, the NSSDCA Mars Fact Sheet's reference at
+        # the mean radius (400-870 Pa with season).  Collecting it is
+        # demonstrated on the ground: KSC's MARCO POLO freezers met 88 g/h of
+        # CO2 at 50 psia over four 7-hour integrated tests (KSC 2016 Annual
+        # Report).  The carbon itself costs nothing; delivered CO2, methane
+        # and other carbon products each cost their processing, so these
+        # factors are scenarios, not derived from the abundance
+        # (General_Research rc-979).  Sabatier + electrolysis turns it and
+        # the local water into methane and onward feedstock, which is most of
+        # what "organics" would be for.
         "carbon":           0.02,
         "organics":         0.05,
         # v1.11.0.  The same atmosphere is the CO2, and 2.59% of it is N2, the
@@ -994,12 +1016,17 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     "copper":         2.3e10,     # ~23 Mt mined, 2024 and 2025e; refinery 29 Mt, 2025e (USGS MCS 2026)
     "nickel":         3.9e9,      # ~3.9 Mt mined, 2025e (USGS MCS 2026)
     "iron":           1.3e12,     # world pig-iron production, 1,300 Mt 2025e (USGS MCS 2026)
-    # v1.11.0, USGS MCS 2025 world production for 2024, rounded
-    "germanium":      1.4e5,      # ~140 t refinery
+    # v1.11.0, USGS MCS 2025 world production for 2024, rounded (molybdenum
+    # now cites MCS 2026, below)
+    "germanium":     1.4e5,      # ~140 t refinery
     "rhenium":        6.2e4,      # ~62 t
     "gallium":        7.6e5,      # ~760 t primary
     "tungsten":       8.1e7,      # ~81,000 t
-    "molybdenum":     2.6e8,      # ~260,000 t
+    # Molybdenum: USGS MCS 2026, Molybdenum, printed p. 131, world mine
+    # production 260,000 t for 2025e (it revises 2024 to 256,000 t, from MCS
+    # 2025's 260,000).  Mine output is a scale proxy for the market, not a
+    # sales figure (General_Research rc-869).
+    "molybdenum":     2.6e8,      # ~260,000 t mined, 2025e (USGS MCS 2026)
     "titanium":       3.2e8,      # ~320,000 t sponge, excluding the U.S.
     "chromium":       4.7e10,     # ~47 Mt shipping-grade chromite ore, the market it trades in
     # Elemental P4 has no USGS series (MCS reports phosphate-rock mine output).
@@ -1515,6 +1542,14 @@ _NICKEL_IRON_YIELDS: Dict[str, float] = {
     # ppm, Ga 2-100, Ge 0.1-500, Mo ~7, W ~1, Re 0.01-5.  They move
     # the value only at `earth_surface`; in space every one of them
     # ships home against a downleg it cannot pay.
+    # The six figures are a nominal scenario, not a computed statistic.
+    # Class-matched comparator (General_Research rc-877): Chabot & Zhang
+    # 2022, Table 1, IIIAB block, 243 sample rows, equal weight.  Medians:
+    # Cu 159, Ga 19.8, Ge 37.9-41.0, W 0.88 ppm.  Re has 72 upper limits
+    # among 243 rows, so its median is bounded at 0.126-0.135 ppm and its
+    # mean at 0.384-0.395; the 0.3 sits between them.  The table has no Mo:
+    # Hidaka et al. 2019, Table 2, gives Cape York (IIIAB) 7.66 +/- 0.35
+    # ppm, one meteorite, which supports the scale of the 7 ppm only.
     "copper":     1.5e-4,  # 150 ppm
     "germanium":  4.0e-5,  #  40 ppm (IIIAB ~40, IAB up to 500)
     "gallium":    2.0e-5,  #  20 ppm (IIIAB ~20)
@@ -1878,8 +1913,15 @@ MINERAL_REFERENCE: List[dict] = [
                  "USGS MCS 2025 elemental sulfur, ~$80-100/t in 2024.  In "
                  "space: sulfur concrete binder and sulfuric-acid leachant."),
     _new_element("phosphorus", "P", 1.82, 3.00,
-                 "Elemental (P4) trade price, ~$3,000/t; USGS lists phosphate "
-                 "rock, not the element.  In space: fertiliser for agriculture."),
+                 "Elemental (P4), $3,000/t, a rounded scenario: the trade "
+                 "source behind it is not recorded, and USGS lists phosphate "
+                 "rock, not the element.  Comparators: China's 2024 "
+                 "yellow-phosphorus market average, CNY 22,993/t (Baiinfo, "
+                 "via Chengxing's 2024 annual report, p. 10) = $3.20/kg at "
+                 "7.1957 CNY/USD (Federal Reserve G.5A, 2024); and U.S. 2024 "
+                 "gross exports under HS 280470, all phosphorus of any grade, "
+                 "$5.06/kg (UN Comtrade via WITS).  In space: fertiliser for "
+                 "agriculture."),
     _new_element("chromium", "Cr", 7.19, 11.00,
                  "Aluminothermic chromium metal, ~$10-12/kg (USGS MCS 2025 "
                  "carries ferrochrome and metal).  Stainless alloying."),
@@ -1888,9 +1930,13 @@ MINERAL_REFERENCE: List[dict] = [
                  "2020-2023 (USGS MCS 2025, landed duty-paid import value).  "
                  "Structural."),
     _new_element("gallium", "Ga", 5.91, 500.0,
-                 "High-purity refined gallium, $500/kg in 2024 and $450-625/kg "
-                 "over 2020-2024 (USGS MCS 2025, average unit value of "
-                 "imports).  Iron meteorites carry 2-100 ppm."),
+                 "High-purity refined gallium, $500/kg in 2024e and "
+                 "$450-625/kg over 2020-2024: USGS MCS 2025, Gallium, p. 74 "
+                 "and footnote 1, the average unit value of U.S. imports of "
+                 "99.999% and 99.99999% gallium.  MCS 2026 (p. 82, footnote "
+                 "2) prints a different series, the customs value of all "
+                 "gallium metal imports under HTS 8112.92.1000: $439/kg in "
+                 "2024 and $580/kg in 2025e.  Iron meteorites carry 2-100 ppm."),
     _new_element("germanium", "Ge", 5.32, 2500.0,
                  "Zone-refined germanium, 2024 ~$2,000-3,000/kg (USGS MCS "
                  "2025).  Siderophile: iron meteorites carry 0.1-500 ppm."),
@@ -1910,14 +1956,32 @@ MINERAL_REFERENCE: List[dict] = [
                  "Molybdic oxide ~$20/lb of contained Mo in 2024 (USGS MCS "
                  "2025) = ~$44/kg."),
     _new_element("carbon dioxide", "CO2", 1.56, 0.10,
-                 "Industrial liquid CO2, ~$50-150/t; not a USGS commodity.  "
-                 "Solid density.  In space: the carbon feed for Sabatier "
-                 "methane and a life-support buffer gas."),
+                 "$100/t, a scenario: no market or date is recorded behind "
+                 "it, and CO2 is not a USGS commodity.  Comparators, each a "
+                 "different market: large-volume U.S. bulk purchases at "
+                 "roughly $30-100/t (S&P Global, Yes, CO2 is a Commodity, "
+                 "March 2025, p. 8); and a delivered food-grade (99.5%) "
+                 "municipal bid at $0.138/lb = $0.304/kg (St. Johns County "
+                 "IFB 2918, 2026, pp. 26 and 33).  Density is the solid's, "
+                 "source and temperature not recorded: material volume, not "
+                 "the volume of a shipped tank (saturated liquid is 0.805 "
+                 "kg/L at 290 K, Span & Wagner 1996, Table 34).  In space: "
+                 "process feed, the carbon for Sabatier methane and a "
+                 "resistojet fluid; not a cabin gas, whose diluent is "
+                 "nitrogen and whose CO2 is held to 3 mmHg (NASA-STD-3001 "
+                 "Vol. 2 Rev F, V2 6002 and V2 6004)."),
     _new_element("ammonia", "NH3", 0.82, 0.485,
-                 "Anhydrous ammonia, US Gulf FOB $440 per SHORT ton in 2024 "
-                 "(USGS MCS 2025 nitrogen) = $485 per metric ton.  Solid "
-                 "density.  In space: nitrogen for "
-                 "atmospheres, fertiliser, and resistojet propellant."),
+                 "Anhydrous ammonia, U.S. Gulf Coast FOB annual average, $440 "
+                 "per SHORT ton for 2024 (Green Markets, cited by USGS MCS "
+                 "2025, Nitrogen, pp. 128-129, footnote 3) = $485 per metric "
+                 "ton at 907.18474 kg/short ton.  The 2024 observation; the "
+                 "reference date is MCS 2025's publication.  MCS 2026 keeps "
+                 "2024 at $440 and gives $450 for 2025e ($0.496/kg).  "
+                 "Density is the solid's, source and temperature not "
+                 "recorded: material volume, not a tank's (ISS's cooling "
+                 "loops hold 272 kg of liquid NH3 in 394 L, JSC-18073, p. 3).  "
+                 "In space: nitrogen for atmospheres, fertiliser, and "
+                 "resistojet propellant."),
 
     # ══════════════════════════════════════════════════════════════════════
     # MINERALS  (rock-forming compounds, priced via elemental yield)
@@ -1959,7 +2023,13 @@ MINERAL_REFERENCE: List[dict] = [
         "yields": {"iron": 0.724},   # stoichiometric Fe in Fe3O4
         "ref_price_usd_per_kg":  None,
         "ref_price_date":        None,
-        "notes":                 "Iron-oxide ore; priced as Fe content.",
+        "notes":                 "Iron-oxide ore; priced as Fe content.  0.724 is "
+                                 "ideal Fe3O4, the stoichiometric benchmark.  "
+                                 "Returned Bennu magnetite (Righter et al. "
+                                 "2026, Table 3, 17 spots) reports 89.5-92.0 "
+                                 "wt% total iron as FeO, 69.6-71.5 wt% Fe on "
+                                 "that basis: a feed sensitivity, before any "
+                                 "beneficiation or recovery.",
     },
     {   # ── Troilite ─────────────────────────────────────────────────────
         "name":                  "troilite",
@@ -1972,7 +2042,14 @@ MINERAL_REFERENCE: List[dict] = [
         "ref_price_usd_per_kg":  None,
         "ref_price_date":        None,
         "notes":                 "Iron sulfide, standing for all Fe sulfides "
-                                 "(troilite, pyrrhotite).  Yields Fe and S.",
+                                 "(troilite, pyrrhotite).  Yields Fe and S at "
+                                 "ideal FeS.  EH3 troilite carries 0.34-0.41 "
+                                 "wt% Ti and 0.32-0.46 wt% Cr (Sikdar & Rai "
+                                 "2021, Table 3, six spots, one meteorite), "
+                                 "not credited: a Ti or Cr credit needs "
+                                 "phase-resolved assays and a recovery route, "
+                                 "and must not count metal already in the "
+                                 "accessory phases.",
     },
     # ── v1.11.0: the accessory and metal phases Module 1 now names ─────────
     {   # ── Schreibersite ────────────────────────────────────────────────
@@ -1986,7 +2063,13 @@ MINERAL_REFERENCE: List[dict] = [
         "ref_price_date":        None,
         "notes":                 "Fe-Ni phosphide, 1.5-3% of iron-meteorite and "
                                  "enstatite-chondrite metal.  The phosphorus "
-                                 "source in an asteroid.",
+                                 "source in an asteroid.  Yields are ideal "
+                                 "Fe2NiP, a grade scenario: measured Ni runs "
+                                 "15-25 wt% in iron-meteorite nodules "
+                                 "(Henderson 1965) and 42-51 wt% in Javorje's "
+                                 "massive and taenite-border grains (Miler & "
+                                 "Gosar 2011, Table 1).  Contained grade, "
+                                 "recovery and sale price are separate.",
     },
     {   # ── Chromite ─────────────────────────────────────────────────────
         # FeCr2O4: Fe 55.85, Cr 104.00, O 64.00 of 223.84.
@@ -1998,7 +2081,13 @@ MINERAL_REFERENCE: List[dict] = [
         "ref_price_usd_per_kg":  None,
         "ref_price_date":        None,
         "notes":                 "Cr-Fe spinel oxide; ~0.5 wt% of ordinary "
-                                 "chondrites, ~1% of HEDs.",
+                                 "chondrites, ~1% of HEDs.  Yields are ideal "
+                                 "FeCr2O4.  Returned Bennu chromite (Righter et "
+                                 "al. 2026, Table 3, two rows of one point) "
+                                 "holds 30.9-32.0 wt% Cr and 22.1-22.3 wt% Fe "
+                                 "unnormalised: a feed sensitivity, not an ore "
+                                 "grade.  A saleable product needs its own "
+                                 "beneficiation and recovery.",
     },
     {   # ── Ilmenite ─────────────────────────────────────────────────────
         # FeTiO3: Fe 55.85, Ti 47.87, O 48.00 of 151.71.
@@ -2010,7 +2099,12 @@ MINERAL_REFERENCE: List[dict] = [
         "ref_price_usd_per_kg":  None,
         "ref_price_date":        None,
         "notes":                 "Fe-Ti oxide; ~1 wt% of eucrites.  The same "
-                                 "mineral lunar ISRU plans reduce for oxygen.",
+                                 "mineral lunar ISRU plans reduce for oxygen.  "
+                                 "Yields are ideal FeTiO3.  The one Bennu "
+                                 "ilmenite analysed (Righter et al. 2026, "
+                                 "Table 3) holds 31.6 wt% Fe, 29.3 Ti and 3.9 "
+                                 "Mn unnormalised: a feed sensitivity; "
+                                 "recovery belongs to the product route.",
     },
     {   # ── Carbonates ───────────────────────────────────────────────────
         # CO2 is 44.0% of calcite, 47.7% of dolomite: the calcite figure.
@@ -2070,12 +2164,21 @@ MINERAL_REFERENCE: List[dict] = [
     _new_mineral("pentlandite", "(Fe,Ni)9S8", 4.80,
                  {"iron": 0.326, "nickel": 0.342, "sulfur": 0.332}, None,
                  "The nickel sulfide: where a CI or CK chondrite's nickel is, "
-                 "rather than in metal.  The terrestrial Ni ore mineral."),
+                 "rather than in metal.  The terrestrial Ni ore mineral.  "
+                 "Yields are the idealised equimolar Fe-Ni formula, which "
+                 "has no cobalt, so Co is not credited: measured grains carry "
+                 "1.35-2.00 wt% Co and 31-35 wt% Ni in Orgueil and Ivuna and "
+                 "34.2 Ni, 1.88 Co in a Ryugu grain (Harrison et al. 2025, "
+                 "Table 2), and 28.2-36.4 wt% Ni in Tagish Lake (Holt & Herd "
+                 "2022).  A Co credit needs a recovery or payable basis."),
     # (Mg0.6Fe0.3Mn0.1)S: Mg 14.583, Fe 16.754, Mn 5.494, S 32.06 of 68.891.
     _new_mineral("niningerite", "(Mg,Fe,Mn)S", 3.50,
                  {"iron": 0.243, "sulfur": 0.465}, None,
                  "Mg-rich monosulfide of the EH enstatite chondrites, ~2 wt%. "
-                 "Its Mg and Mn are not priced."),
+                 "Its Mg and Mn are not priced.  The composition is a "
+                 "nominal scenario: four EH3 grains in PCA 91461 measure "
+                 "38.2-39.0 wt% Fe and 41.8-42.9 wt% S, totals 95.5-97.2 "
+                 "(Sikdar & Rai 2021, Table 3), one meteorite."),
     # CaS: Ca 40.078, S 32.06 of 72.138.
     _new_mineral("oldhamite", "CaS", 2.58, {"sulfur": 0.444}, None,
                  "Calcium sulfide of enstatite chondrites and aubrites, formed "
@@ -2084,16 +2187,34 @@ MINERAL_REFERENCE: List[dict] = [
     _new_mineral("daubreelite", "FeCr2S4", 3.81,
                  {"chromium": 0.361, "iron": 0.194, "sulfur": 0.445}, None,
                  "Fe-Cr sulfide of enstatite chondrites and aubrites, and "
-                 "lamellae in iron-meteorite troilite: chromium as a sulfide."),
+                 "lamellae in iron-meteorite troilite: chromium as a sulfide.  "
+                 "Yields are ideal FeCr2S4, a gross contained-element proxy; "
+                 "a saleable grade needs its own recovery.  Six EH3 spots in "
+                 "PCA 91461 hold 35.4-36.6 wt% Cr, around the ideal 36.1, "
+                 "with 0.65-1.39 wt% Mn the formula lacks (Sikdar & Rai "
+                 "2021, Table 3)."),
     # Ca9NaMg(PO4)7: P 216.818 of 1072.787.
     _new_mineral("merrillite", "Ca9NaMg(PO4)7", 3.10, {"phosphorus": 0.202}, 0.10,
                  "The anhydrous Ca phosphate of ordinary chondrites, ~0.4 "
-                 "wt%.  Priced as it is as phosphate rock (USGS MCS 2025, "
-                 "~$100/t in 2024) and taken apart for its P."),
+                 "wt%.  Priced as it is at a phosphate-rock proxy: U.S. "
+                 "marketable (beneficiated) phosphate rock, f.o.b. mine, "
+                 "$100/t for 2024e (USGS MCS 2025; MCS 2026 revises 2024 to "
+                 "$96 and gives $100 for 2025e).  A meteorite phase is not "
+                 "shown to qualify as that product: no concentrate grade, "
+                 "chloride, recovery or cost is documented.  Taken apart, it "
+                 "yields 0.202 kg P/kg, the ideal formula's contained P; L "
+                 "chondrite merrillite averages 45.5-45.8 wt% P2O5, 19.9-20.0 "
+                 "wt% P (Lewis & Jones 2016, Table 4)."),
     # Ca5(PO4)3Cl: P 92.922 of 520.75.
     _new_mineral("chlorapatite", "Ca5(PO4)3Cl", 3.17, {"phosphorus": 0.178}, 0.10,
-                 "The Cl-apatite of ordinary chondrites, ~0.2 wt%.  Priced as "
-                 "phosphate rock, as merrillite is."),
+                 "The Cl-apatite of ordinary chondrites, ~0.2 wt%.  Priced at "
+                 "the phosphate-rock proxy, as merrillite is, though L "
+                 "chondrite apatite averages 5.2 wt% Cl where a historical "
+                 "phosphoric-acid feed allows 0.05 (Lewis & Jones 2016; "
+                 "Indian Bureau of Mines 2017, p. 1-10).  Taken apart, it "
+                 "yields 0.178 kg P/kg, the ideal formula's contained P; L "
+                 "chondrite apatite averages 40.5-41.0 wt% P2O5, 17.7-17.9 "
+                 "wt% P (Lewis & Jones 2016, Table 3)."),
     # CaTiO3: Ti 47.867 of 135.942.
     _new_mineral("perovskite", "CaTiO3", 4.00, {"titanium": 0.352}, None,
                  "A CAI oxide in CV/CO chondrites (K, L types).  Titanium as "
@@ -2101,7 +2222,14 @@ MINERAL_REFERENCE: List[dict] = [
     _new_mineral("hibonite", "CaAl12O19", 3.84, {}, 0.05,
                  "A refractory CAI oxide in CV/CO chondrites.  Its aluminium is "
                  "a light metal whose extraction is deferred, so it is priced "
-                 "as rock, as spinel is."),
+                 "as rock, as spinel is.  $0.05/kg is a bulk-rock sensitivity, "
+                 "not a hibonite quote: generic U.S. crushed stone averaged "
+                 "$18.50/t in 2025e (USGS MCS 2026).  A refractory sale (the "
+                 "synthetic calcium-hexaluminate aggregates are ~90% CaAl12O19, "
+                 "Schnabel et al. 2011) "
+                 "would need a product specification and a liberated, pure, "
+                 "recovered mass; meteoritic hibonite sits in ~50 um "
+                 "multiphase inclusions (Zhang et al. 2020)."),
 
     # ══════════════════════════════════════════════════════════════════════
     # RARE-MINERAL PHASES  (v1.1.3, added for PGM-rich inclusions)
@@ -2214,11 +2342,18 @@ MINERAL_REFERENCE: List[dict] = [
         "name":                  "olivine",
         "kind":                  "mineral",
         "formula":               "(Mg,Fe)2SiO4",
-        "density_gcm3":          3.32,           # forsterite-fayalite midpoint
+        # 3.32 is a representative Mg-rich olivine, not the end-members'
+        # midpoint: Lee 2003, Table 4, gives forsterite 3.222 and fayalite
+        # 4.380 g/cm3 at STP, whose midpoint is 3.801 (General_Research
+        # rc-948).  No sample or composition is recorded behind 3.32.
+        "density_gcm3":          3.32,           # representative Mg-rich olivine
         "yields": {"iron": 0.10},                # Fo90 mean Fe content
         "ref_price_usd_per_kg":  0.05,           # industrial olivine sand
         "ref_price_date":        _REF_PRICE_DATE,
-        "notes":                 "Mg-Fe silicate.  Fa10 mean; bulk industrial use only.",
+        "notes":                 "Mg-Fe silicate.  Fa10 mean; bulk industrial use only.  "
+                                 "Density 3.32 is a representative Mg-rich "
+                                 "olivine, with no recorded sample (forsterite "
+                                 "3.222, fayalite 4.380 g/cm3 at STP, Lee 2003).",
     },
     {   # ── Pyroxene ─────────────────────────────────────────────────────
         "name":                  "pyroxene",
@@ -2593,9 +2728,27 @@ def fetch_metals_dev(config: MineralValueConfig) -> pd.DataFrame:
 #   * the five bulk silicates' $0.05/kg is an engineering placeholder with no
 #     matched product, grade, delivery point or date (the olivine row's
 #     "industrial olivine sand" names a product, not a quote);
+#   * a row in `_SOURCE_BY_ROW` (data contract 1.23.1) says what its figure
+#     is: the series and observation year it was read from, or that it is a
+#     scenario, proxy or sensitivity with no quote behind it (General_Research
+#     rc-887, rc-909, rc-914, rc-921, rc-1001, rc-1005);
 #   * every other row keeps the series label, and its own `notes` name the
 #     figure.
 _SOURCE_SERIES = "USGS/LME/mineralogy reference"
+_PHOSPHATE_ROCK_PROXY = ("proxy: USGS MCS 2025 marketable phosphate rock, "
+                         "U.S. f.o.b. mine, 2024e; no phase-specific quote")
+_SOURCE_BY_ROW: Dict[str, str] = {
+    "gallium":        ("USGS MCS 2025 Gallium p. 74: U.S. imports of 99.999% "
+                       "and 99.99999% gallium, 2024e average unit value"),
+    "ammonia":        ("Green Markets U.S. Gulf Coast FOB annual average, "
+                       "2024, via USGS MCS 2025 Nitrogen"),
+    "phosphorus":     ("scenario: rounded elemental P4 price; its trade "
+                       "source is not recorded"),
+    "carbon dioxide": "scenario: no market or date is recorded behind it",
+    "merrillite":     _PHOSPHATE_ROCK_PROXY,
+    "chlorapatite":   _PHOSPHATE_ROCK_PROXY,
+    "hibonite":       "bulk-rock sensitivity: no hibonite quote",
+}
 _SOURCE_NONE = ("no direct quote: unpriced on the Earth route; any value is "
                 "its yields at refined-element prices, a gross "
                 "contained-element proxy")
@@ -2611,7 +2764,16 @@ def _reference_source(name: str, ref_price) -> str:
         return _SOURCE_NONE
     if name in _PLACEHOLDER_PRICE_ROWS:
         return _SOURCE_PLACEHOLDER
-    return _SOURCE_SERIES
+    return _SOURCE_BY_ROW.get(name, _SOURCE_SERIES)
+
+
+# Every labelled row is a priced reference row, or its label would never be
+# read.  Asserted at import, as the commodity classes are.
+_UNREAD_SOURCES = sorted(
+    set(_SOURCE_BY_ROW) - {str(r["name"]) for r in MINERAL_REFERENCE
+                           if r.get("ref_price_usd_per_kg") is not None})
+assert not _UNREAD_SOURCES, (
+    f"_SOURCE_BY_ROW names rows with no reference price: {_UNREAD_SOURCES}")
 
 
 def fetch_reference_table(config: MineralValueConfig) -> pd.DataFrame:

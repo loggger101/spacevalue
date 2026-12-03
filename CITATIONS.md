@@ -24,14 +24,46 @@ where the full texts or their key tables are kept.
   2025-01-31): the order of the 2024 prices and world production behind the
   rows mineral_value 1.11.0 added (sulfur, chromium, titanium, gallium,
   germanium, rhenium, tungsten, molybdenum, ammonia). Approximate, and dated
-  to the publication rather than to a quote. Phosphorus and CO2 are trade
-  prices USGS does not carry; their rows say so.
+  to the publication rather than to a quote. Phosphorus and CO2 are scenario
+  prices USGS does not carry; their rows say so. Gallium is the Gallium
+  chapter's p. 74 and footnote 1 (U.S. imports of 99.999% and 99.99999%
+  gallium, 2024e); ammonia is the Nitrogen chapter's pp. 128-129, footnote 3,
+  which takes the Gulf Coast FOB annual average from Green Markets; the
+  merrillite and chlorapatite price is the Phosphate Rock chapter's U.S.
+  marketable product, f.o.b. mine, 2024e, used as a proxy (General_Research
+  rc-887, rc-921, rc-1001).
 - **U.S. Geological Survey, *Mineral Commodity Summaries 2026***: the iron row
   (No. 1 heavy melting steel scrap composite, 2025 average), the tungsten note
   (Rotterdam APT during 2025) and cobalt's world mine production (mineral_value
   1.12.3 and 1.13.0); the comments beside the carbonates price (crushed stone,
   average unit value 2025e) and iron's world pig-iron production
-  (General_Research rc-144, rc-154).
+  (General_Research rc-144, rc-154). Also: molybdenum's world mine
+  production, 260,000 t for 2025e (Molybdenum, printed p. 131; rc-869); the
+  gallium comparator, the customs value of gallium metal imports under HTS
+  8112.92.1000, $439/kg for 2024 and $580/kg for 2025e (p. 82, footnote 2;
+  rc-887); ammonia at $450 per short ton for 2025e (pp. 136-137; rc-921);
+  and crushed stone at $18.50/t for 2025e beside hibonite (rc-1005).
+- **Phosphorus comparators** (General_Research rc-909): Jiangsu Chengxing
+  Phosph-Chemical Co., *2024 Annual Report* (2025), p. 10, the 2024 China
+  yellow-phosphorus market average of CNY 22,993/t, a Baiinfo figure;
+  Federal Reserve Board, *G.5A Foreign Exchange Rates (Annual)*, 6 January
+  2025, 2024 average 7.1957 CNY/USD; and UN Comtrade via World Bank WITS,
+  U.S. exports to the world under HS 280470, 2024 ($74.24 M for 14.67 M
+  kg). None is the source of the $3/kg, which is a rounded scenario.
+- **CO2 comparators** (General_Research rc-914): S&P Global Commodity
+  Insights, *Yes, CO2 is a Commodity* (March 2025), p. 8, roughly $30-100/t
+  for large-volume U.S. bulk purchases; and St. Johns County (Florida), IFB
+  2918, purchase and delivery of carbon dioxide, consent packet of 3 November
+  2026, pp. 26 and 33 ($0.138/lb delivered, CGA food grade). Different
+  markets; the $0.10/kg is a scenario.
+- **Indian Bureau of Mines, *Indian Minerals Yearbook 2017: Apatite and Rock
+  Phosphate***, p. 1-10, Specifications: a historical phosphoric-acid feed
+  limit of at least 32 wt% P2O5 and at most 0.05 wt% chloride, beside the
+  chlorapatite proxy (rc-1001).
+- **Schnabel, M., et al. (2011)**, *Advantages of Calcium Hexaluminate in a
+  Corrosive Environment*, refractories WORLDFORUM 3(4), 87-94 (Almatis), p.
+  87: synthetic calcium-hexaluminate aggregates at ~90% CaAl12O19, the
+  refractory product hibonite is not shown to qualify as (rc-1005).
 - **World Bank, *Commodity Markets (Pink Sheet)* monthly prices**: the nickel
   and copper reference prices, October 2026 averages from the November 2026
   edition (data contract 1.20.0; May 2026 averages from mineral_value 1.13.0).
@@ -39,7 +71,12 @@ where the full texts or their key tables are kept.
   palladium, rhodium, iridium and ruthenium reference prices (data contract
   1.20.0; iridium and ruthenium were from JM's *PGM Market Report*, May 2026).
   JM's terms reserve its price data, so each row quotes the figure and its
-  date, and this repository carries no copy.
+  date, and this repository carries no copy. JM's *PGM Management FAQs*
+  say the base prices are for metal in sponge form, are set four times each
+  weekday (the US setting at 09:30 Eastern) and may move between settings;
+  which setting of 2026-11-10 the five figures are from was not recorded.
+  The same FAQ asks for JM's express written consent to reproduce base
+  prices; none is recorded here (General_Research rc-672, open).
 - **Umicore Precious Metals Management, 10am indicative prices**, 2026-11-10:
   the gold and silver reference prices (data contract 1.20.0). These are
   indications, not fixings.
@@ -178,6 +215,65 @@ engineering allowances; none has the same feed and product boundary.
   Ga, Ge, Mo, W, Re) are order-of-magnitude means over the common iron
   meteorite groups: Scott, E. R. D. & Wasson, J. T. (1975), *Classification
   and properties of iron meteorites*, Rev. Geophys. Space Phys. 13, 527.
+  They are a nominal scenario, not a computed statistic. The class-matched
+  comparators (General_Research rc-877):
+  - Chabot, N. L. & Zhang, B. (2022), *A revised trapped melt model for iron
+    meteorites applied to the IIIAB group*, Meteorit. Planet. Sci. 57(2),
+    200-227, <https://doi.org/10.1111/maps.13740>, Table 1: over 243 IIIAB
+    sample rows, medians Cu 159, Ga 19.8, Ge 37.9-41.0 and W 0.88 ppm; Re,
+    with 72 upper limits, a median of 0.126-0.135 and a mean of 0.384-0.395
+    ppm. No Mo column.
+  - Hidaka, Y., Shirai, N., Yamaguchi, A. & Ebihara, M. (2019),
+    *Siderophile element characteristics of acapulcoite-lodranites and
+    winonaites*, Meteorit. Planet. Sci. 54(5), 1153-1166,
+    <https://doi.org/10.1111/maps.13273>, Table 2: Cape York (IIIAB) Mo
+    7.66 +/- 0.35 ppm, one meteorite, beside the 7 ppm.
+- **Ideal formulas and measured grains.** The detailed phases' yields are
+  ideal-formula contained elements; these measured compositions are feed
+  sensitivities beside them, none adopted as a grade:
+  - Righter, K., Gorce, J., Le, L., et al. (2026), *Mineralogy, mineral
+    chemistry, and redox equilibria in ten aggregate particles from asteroid
+    Bennu*, Meteorit. Planet. Sci. 61, 1905-1927,
+    <https://doi.org/10.1111/maps.70182>, Table 3: returned-sample magnetite,
+    chromite and ilmenite assays (rc-1096 to rc-1098).
+  - Sikdar, J. & Rai, V. K. (2021), *Mg isotope variations in microphases of
+    unequilibrated enstatite chondrites*, Meteorit. Planet. Sci.,
+    <https://doi.org/10.1111/maps.13722>, Table 3: niningerite, daubreelite
+    and troilite in EH3 PCA 91461 (rc-1042 to rc-1044).
+  - Harrison, King, Jones, et al. (2025), *Iron and copper sulfides in
+    asteroid Ryugu: comparison to CI and CY chondrites*, Meteorit. Planet.
+    Sci. 60, 506-528, <https://doi.org/10.1111/maps.14312>, Table 2; and
+    Holt, M. C. & Herd, C. D. K. (2022), *Fe-Ni sulfides in Tagish Lake*,
+    Meteorit. Planet. Sci. 57(6), 1267-1287,
+    <https://doi.org/10.1111/maps.13819>: pentlandite Ni and Co (rc-989).
+  - Henderson, F. B. III (1965), *Mineralogy of sulfide nodules in some
+    iron meteorites*, NASA contractor report, NTRS 19660006157,
+    <https://ntrs.nasa.gov/citations/19660006157>; and Miler, M. & Gosar, M.
+    (2011), *Mineral and chemical composition of the new iron meteorite
+    Javorje from Slovenia*, Meteorit. Planet. Sci. 46, 1939-1946,
+    <https://doi.org/10.1111/j.1945-5100.2011.01291.x>, Table 1:
+    schreibersite Ni (rc-1021).
+  - Lewis & Jones (2016), *Phosphate and feldspar mineralogy
+    of equilibrated L chondrites*, Meteorit. Planet. Sci. 51, 1886-1913,
+    <https://doi.org/10.1111/maps.12719>, Tables 3 and 4: apatite and
+    merrillite P2O5 and apatite Cl (rc-1001, rc-1041).
+  - Zhang, et al. (2020), *Petrology and oxygen isotopic compositions of
+    calcium-aluminum-rich inclusions in primitive CO3.0-3.1 chondrites*,
+    Meteorit. Planet. Sci., <https://doi.org/10.1111/maps.13473>, Fig. 3(e,
+    f): hibonite in a ~50 um multiphase inclusion (rc-1005).
+- **Lee, C.-T. A. (2003)**, *Compositional variation of density and seismic
+  velocities in natural peridotites at STP conditions*, J. Geophys. Res.
+  108(B9), 2441, <https://doi.org/10.1029/2003JB002413>, Table 4: forsterite
+  3.222 and fayalite 4.380 g/cm3, beside olivine's 3.32, a representative
+  Mg-rich olivine (rc-948).
+- **Volatile densities.** CO2's 1.56 and NH3's 0.82 kg/L are solid densities
+  whose source and temperature are not recorded (rc-975, open). Liquid
+  comparators: Span, R. & Wagner, W. (1996), *A New Equation of State for
+  Carbon Dioxide*, J. Phys. Chem. Ref. Data 25, 1509-1596,
+  <https://doi.org/10.1063/1.555991>, Table 34 (0.80467 kg/L saturated at
+  290 K); and Macatangay, A. (2009), *Ammonia Release on ISS*, JSC-18073,
+  NTRS 20090015899, <https://ntrs.nasa.gov/citations/20090015899>, p. 3
+  (272 kg of NH3 in 394 L per cooling loop).
 
 ## Water as propellant
 
@@ -294,6 +390,31 @@ Cited in code comments beside a value they explain; none reaches a value.
   900-1,200 kt/yr, precise figure unknown); and Metropolitan Utilities
   District (Omaha), *Schedule W-3*, effective 2 Jan 2026 (an industrial
   water tariff beside the earth-surface water scenario).
+- **Uses beside the volatile rows and utilities** (General_Research rc-976,
+  rc-978, rc-979, rc-1100), none a utility fraction or a demand:
+  - Shaw, R., Pugmire, T. K. & Callens, R. A. (1969), *Ammonia Resistojet
+    Station Keeping Subsystem Aboard Applications Technology Satellite (ATS)
+    IV*, AIAA 69-296, NTRS 19690043223,
+    <https://ntrs.nasa.gov/citations/19690043223>, author abstract: 825 h
+    and 35% of a 3 lb ammonia load, in a decaying elliptical orbit, not the
+    geosynchronous orbit it was designed for.
+  - NASA, *NASA-STD-3001 Volume 2 Revision F*, sections 6.2.1.1 (V2 6002, a
+    cabin diluent of at least 30%, nitrogen assumed) and 6.2.1.3 (V2 6004,
+    one-hour average CO2 at most 3 mmHg); and NASA, *Orion Crew Systems*,
+    <https://www.nasa.gov/reference/crew-systems/> (oxygen and nitrogen for
+    pressure control, CO2 removed): why CO2 is process feed, not cabin gas.
+  - Trainer, M. G., et al. (2019), *Seasonal Variations in Atmospheric
+    Composition as Measured in Gale Crater, Mars*, J. Geophys. Res. Planets
+    124(11), 3000-3024, <https://doi.org/10.1029/2019JE006175>, Table 3:
+    CO2 0.951 +/- 0.003 and N2 0.0259, Gale annual means, at Gale's 846 Pa.
+  - NASA Kennedy Space Center (2016), *Kennedy Space Center's 2016 Annual
+    Report*, NTRS 20160011122, <https://ntrs.nasa.gov/citations/20160011122>,
+    Mars Atmospheric Processing Module: MARCO POLO's freezers met 88 g/h of
+    CO2 at 50 psia over four 7-hour integrated tests.
+  - Belvin, W. K., et al. (2006), *Structural Concepts and Materials for
+    Lunar Exploration Habitats*, AIAA 2006-7338, NTRS 20060047775,
+    <https://ntrs.nasa.gov/citations/20060047775>, p. 10: aluminium alloy in
+    the Apollo LM's structure and ESAS pressure-shell sizing.
 - **The carbon-dioxide ceiling** (General_Research rc-526): IEA, *Putting CO2
   to Use* (2019), executive summary, p. 3, about 230 Mt of CO2 used a year,
   after IHS Markit (2018), the total-use figure the ceiling takes; and S&P
