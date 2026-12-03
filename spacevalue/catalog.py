@@ -1284,6 +1284,10 @@ _DEMAND_SHARE_BY_CLASS: Dict[str, float] = {
 #   100 kg for $20M; a planned 50 kg Kamino demonstration) from Orbit Fab,
 #   whose RAFTI lists Type I deionised water as compatible media; MEV serves
 #   with its own fuel.  None gives a water buyer count or annual purchase.
+#   As a sensitivity, a one-year offer of 1,000 kg of water sells all of it
+#   into the published allocation, and 245.3 kg if only 1% of it is
+#   compatible, at the same price; bulk water is not a delivered refuelling
+#   service, which these offers price.
 #   GTO's 81.6 t is apogee propellant used as an all-class budget, and the
 #   vehicles it counts do not burn water or ammonia: INSAT's apogee system is
 #   MON-3/MMH (ISRO LPSC), 115 West B and Thuraya-4 raised orbit
@@ -1298,9 +1302,11 @@ _DEMAND_SHARE_BY_CLASS: Dict[str, float] = {
 #   surface infrastructure.  55 t of water is 42.8 t of 6:1 hydrolox plus
 #   12.2 t of surplus oxygen at spacecost's 9/7 kg of water per kg, and PEM
 #   and solid-oxide electrolysers want different feedwater (Paz 2023): no
-#   buyer has said whether it takes conditioned water or propellant.  HALO's
-#   primary structure was built on Earth (NASA 2025), and LunA-10's 100 t is
-#   one-time construction.  Orion's measured 2.14x cabin-to-shelter dose
+#   buyer has said whether it takes conditioned water or propellant.  The
+#   nickel-iron row assumes raw Fe-Ni alloy delivered as feedstock, standing
+#   in for launched structural metal of equal mass, with no orbital forming
+#   or acceptance step; HALO's primary structure was built on Earth (NASA
+#   2025), and LunA-10's 100 t is one-time construction.  Orion's measured 2.14x cabin-to-shelter dose
 #   ratio (George et al. 2024) is vehicle shielding, not a depot purchase.
 # Lunar surface.  7.5 t of silicate shielding covers 10 or 5 m2 at RP-1257's
 #   75 or 150 g/cm2 by mass alone, against local regolith; PAVER's laser-
