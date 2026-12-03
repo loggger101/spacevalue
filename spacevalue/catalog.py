@@ -179,7 +179,7 @@ class MineralValueConfig:
     # What each contract changed is CHANGELOG.md, not this comment: the
     # dashboard economicspace builds scrapes a field's comment block as its
     # help, and a changelog here was once 267 lines of it.
-    pipeline_version: str = "1.24.0"
+    pipeline_version: str = "1.25.0"
 
     # ─── DISPLAY ─────────────────────────────────────────────────────────────
     preview_rows:      int = 20   # rows per table in the CLI preview
@@ -594,8 +594,10 @@ IN_SPACE_UTILITY: Dict[str, float] = {
     # (rc-429).
     "carbon":           0.40,
     "organics":         0.20,
-    # v1.11.0, the other volatiles and chemicals.  Ammonia is nitrogen, the
-    # element a closed habitat leaks and cannot make, plus a resistojet
+    # v1.11.0, the other volatiles and chemicals.  Ammonia is FEEDSTOCK for
+    # nitrogen, the gas a closed habitat leaks and cannot make: it must be
+    # dissociated and the N2 separated and purified, at best 1.216 kg of NH3
+    # per kg of N2, the hydrogen left over (rc-977).  It is also a resistojet
     # propellant; CO2 is the carbon feed for Sabatier methane.  Both are
     # discounted off water's 1.00 because neither is the depot's main trade.
     # Sulfur and phosphorus are process chemicals and fertiliser, by the kg.
@@ -994,6 +996,10 @@ def in_space_utility(name: str, destination: str) -> float:
 # Terrestrial figures are USGS Mineral Commodity Summaries annual primary
 # production.  Bulk commodities Earth has in effective abundance carry a
 # deliberately huge number so saturation never binds on them.
+# kg of NH3 per kg of its nitrogen: NIST's NH3 molecular weight over CIAAW's
+# abridged atomic weight of N.
+_NH3_PER_N = 17.0305 / 14.007
+
 ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     # Precious: small markets, and the ones asteroid mining always targets
     "osmium":         5.0e2,      # ~500-550 kg/yr over 2024-25 (IPA/SFA factsheet, 2026), a by-product of a by-product
@@ -1042,6 +1048,12 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     "cobalt":         3.1e8,      # ~310,000 t mined, 2025 (USGS MCS 2026)
     "copper":         2.3e10,     # ~23 Mt mined, 2024 and 2025e; refinery 29 Mt, 2025e (USGS MCS 2026)
     "nickel":         3.9e9,      # ~3.9 Mt mined, 2025e (USGS MCS 2026)
+    # Iron is priced as No. 1 heavy-melting scrap but capped at world PIG
+    # IRON: a broad substitution scenario, not the scrap market.  The scrap
+    # flows, each with its own coverage: ~630 Mt/yr of recycled steel used
+    # in steelmaking (BIR, World Steel Recycling in Figures 2021-2025) and
+    # 93.7 Mt of ferrous scrap imports in 2025 (worldsteel 2026).  None is
+    # absorbable demand for asteroid iron (General_Research rc-941).
     "iron":           1.3e12,     # world pig-iron production, 1,300 Mt 2025e (USGS MCS 2026)
     # The rows v1.11.0 added, each USGS MCS 2026 world production for 2025e,
     # the latest annual estimate (data contract 1.24.0; until then MCS 2025's
@@ -1065,16 +1077,21 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     # Molybdenum: USGS MCS 2026, Molybdenum, printed p. 131, world mine
     # production 260,000 t for 2025e (it revises 2024 to 256,000 t, from MCS
     # 2025's 260,000).  Mine output is a scale proxy for the market, not a
-    # sales figure (General_Research rc-869).
+    # sales figure (General_Research rc-869).  Both it and the price are in
+    # CONTAINED Mo; first use was ~304,700 t of Mo in 2025 (IMOA 2026), a
+    # throughput comparator (rc-1055).
     "molybdenum":     2.6e8,      # ~260,000 t mined, 2025e (USGS MCS 2026)
     # Titanium: world SPONGE production (MCS 2026, p. 197; 380,000 t for
     # 2024).  The table's footnote excludes 2024's domestic sponge production
     # in Utah; the 2025e U.S. row is zero.
     "titanium":       3.7e8,      # 370,000 t sponge, 2025e; was 320,000 t
     # Chromium: chromite ore mined, GROSS weight (MCS 2026, p. 66, footnote
-    # 12; 49.6 Mt for 2024), the market it trades in.  Not contained Cr:
-    # the chromium-metal price above prices a product this does not count
-    # (rc-892, open).
+    # 12; 49.6 Mt for 2024), the market it trades in.  Not contained Cr: the
+    # row prices chromium METAL and the cap counts each kg of ORE as a kg of
+    # it.  Chromite is at most 46.5% Cr (ideal FeCr2O4; Tharisa's
+    # metallurgical product is 40-42% Cr2O3), so as a metal market the cap
+    # is at least twice too large; it is kept as an ore-scale proxy, which
+    # no Earth-surface cargo is expected to reach (General_Research rc-892).
     "chromium":       5.1e10,     # 51 Mt chromite ore, 2025e; was 47 Mt
     # Elemental P4 has no USGS series (MCS reports phosphate-rock mine output).
     # JRC EUR 30704 EN, sec. 7.2, p. 31, says world P4 production "is not
@@ -1086,17 +1103,29 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     # 83 Mt is a rounded figure whose edition is not recorded, about 1% under
     # both, and is kept (General_Research rc-527).
     "sulfur":         8.3e10,     # ~83 Mt
-    # Ammonia: world PLANT production, NITROGEN content (MCS 2026, Nitrogen,
-    # p. 136; 156 Mt N for 2024, revised from MCS 2025's 150).  Nitrogen, not
-    # NH3 product mass, which is 17.0305/14.007 times more (rc-902, open).
-    "ammonia":        1.6e11,     # 160 Mt N, 2025e; was 150 Mt N
+    # Ammonia: world PLANT production, 160 Mt of NITROGEN for 2025e (MCS 2026,
+    # Nitrogen, p. 136; 156 Mt N for 2024, revised from MCS 2025's 150),
+    # converted to NH3 product mass, because the row prices and caps kg of
+    # NH3: x 17.0305 / 14.007 (NIST NH3 molecular weight, CIAAW N) = 194.5 Mt
+    # of NH3.  A proxy for what the market could absorb, not sales (data
+    # contract 1.25.0; General_Research rc-902).  Until 1.25.0 the kg of N
+    # stood as kg of NH3, 18% short.
+    "ammonia":        1.6e11 * _NH3_PER_N,   # 194.5 Mt NH3, 2025e
     # ~230 Mt/yr of CO2 USED, all physical uses (IEA, Putting CO2 to Use,
     # 2019, p. 3, after IHS Markit 2018), mostly enhanced oil recovery and
     # on-site urea.  Not merchant sales, which run about 30 Mt/yr (S&P Global
     # Commodity Insights, 2025, p. 7): the ceiling is total use, by owner
     # decision (General_Research rc-526).
     "carbon dioxide": 2.3e11,
-    # Effectively unlimited on Earth
+    # Effectively unlimited on Earth.  These are SENTINELS, not market
+    # estimates (General_Research rc-824, rc-929, rc-930): 1.0e15 is
+    # _UNLIMITED_MARKET_KG, the value every unlisted row also gets (the bulk
+    # silicates, plagioclase, carbonates and the other rock rows; rc-1015,
+    # rc-1024), and economicspace expects no Earth-surface ceiling to bind.
+    # 1.0e12 for carbon and organics is a scenario too: natural graphite mine
+    # output was ~1.8 Mt in 2025e (USGS MCS 2026, pp. 92-93), 1/556 of it, and
+    # no series measures organics.  A finite water market would need a buyer,
+    # measure and year; world water withdrawals are not absorbable sales.
     "water":          1.0e15,
     "carbon":         1.0e12,
     "silicates":      1.0e15,
@@ -1121,7 +1150,9 @@ IN_SPACE_ANNUAL_DEMAND_KG: Dict[str, float] = {
     # NASA's DSEV Mars concept flies 39 tankers of 90 t per mission and four
     # departures in 2028-2037, 1,404 t/yr annualised (Howard 2021, NTRS
     # 20210021084, pp. 4 and 13), 2.8x this: one architecture's modelled
-    # capacity, not a market (General_Research rc-381).
+    # capacity, not a market (General_Research rc-381).  No source is
+    # recorded for the 500 t, nor for the ~1,000 t per departure in the block
+    # comment above: both are scenario scale.
     "leo":           500_000.0,
     # v1.9.0.  The only row here anchored on hardware that EXISTS: active
     # geostationary satellites at roughly 70 kg/yr of station-keeping
@@ -1223,6 +1254,114 @@ _DEMAND_SHARE_BY_CLASS: Dict[str, float] = {
     "chemical":    0.05,   # carbon and organics: composites, agriculture
     "trace":       0.0005, # PGMs and Au/Ag: catalysis and contacts, kg-scale
 }
+
+# ─── THE ALLOCATIONS ARE NOT ORDERS  (data contract 1.25.0) ──────────────────
+# Every in-space allocation (destination budget x class share) and every
+# utility factor is a scenario.  No buyer, contract or purchase cadence stands
+# behind any of them, and each keeps its value until one does.  What the
+# record shows, by destination, and what a buyer case would have to specify
+# first (General_Research rc-977, rc-980, rc-1010, rc-1027 to rc-1040,
+# rc-1048, rc-1062 to rc-1077, rc-1079 to rc-1082, rc-1085, rc-1088 to
+# rc-1092, rc-1099, rc-1101 to rc-1104):
+#
+# LEO.  Water is flown as use and interface: Orbit Fab's Furphy tanker moved
+#   its three-gallon load between tanks on ISS (ISS National Lab, 2023), and
+#   Vigoride-5 raised its orbit on distilled water (Momentus, 2023).  A water
+#   buyer case names eligible buyers, grade, refillable tanks and orbit, and
+#   keeps life-support water apart from propellant.  Ammonia flies as ISS
+#   external coolant, 272 kg a loop (JSC-18073, p. 3): fills and
+#   replacements would be orders of their own.  ESA's ISS metal printer ran
+#   316L stainless wire, four specimens under 1 kg (ESA 2022, 2024), so
+#   nickel-iron needs a feed conversion and acceptance this does not model.
+#   Basalt-fabric MMOD shields (Cline et al. 2025) are a test, with no feed,
+#   yield or panel orders.  ISS's Sabatier runs on crew CO2 and vents the
+#   rest (Barta et al. 2015): captive feed, no external intake.  Its
+#   trace-contaminant oxidizer holds ~1 kg of 0.5 wt% Pd catalyst, ~5 g Pd a
+#   bed (Perry et al. 2006); palladium stays at 0.00.
+# GEO and GTO.  GEO's 44.6 t is gross station-keeping scale, and its 24.5 t
+#   propellant slice is not externally serviceable demand.  The offers on
+#   record are xenon (up to 1,000 kg, Astroscale LEXI) and hydrazine (up to
+#   100 kg for $20M; a planned 50 kg Kamino demonstration) from Orbit Fab,
+#   whose RAFTI lists Type I deionised water as compatible media; MEV serves
+#   with its own fuel.  None gives a water buyer count or annual purchase.
+#   GTO's 81.6 t is apogee propellant used as an all-class budget, and the
+#   vehicles it counts do not burn water or ammonia: INSAT's apogee system is
+#   MON-3/MMH (ISRO LPSC), 115 West B and Thuraya-4 raised orbit
+#   electrically (Eutelsat 2015, Space42 2025), so the shared water/ammonia
+#   pool there is a sensitivity.  "GTO" is one standard orbit; real
+#   injections differ (MTG-S1 300 x 65,000 km at 21 deg, MTG-I1 ~250 x
+#   36,000 km at 6 deg, EUMETSAT 2025), and a depot's reach needs its own
+#   orbit, timing and shuttle cost.
+# Cislunar.  The NRHO depot is hypothetical: the 2020 Gateway logistics award
+#   guaranteed two missions a provider and no commodity offtake, and NASA
+#   OIG's ML-26-002 (June 2026) describes a shift from Gateway staging toward
+#   surface infrastructure.  55 t of water is 42.8 t of 6:1 hydrolox plus
+#   12.2 t of surplus oxygen at spacecost's 9/7 kg of water per kg, and PEM
+#   and solid-oxide electrolysers want different feedwater (Paz 2023): no
+#   buyer has said whether it takes conditioned water or propellant.  HALO's
+#   primary structure was built on Earth (NASA 2025), and LunA-10's 100 t is
+#   one-time construction.  Orion's measured 2.14x cabin-to-shelter dose
+#   ratio (George et al. 2024) is vehicle shielding, not a depot purchase.
+# Lunar surface.  7.5 t of silicate shielding covers 10 or 5 m2 at RP-1257's
+#   75 or 150 g/cm2 by mass alone, against local regolith; PAVER's laser-
+#   melted simulant (Gines-Palomares et al. 2023) is the paving comparator.
+#   Neither silicates nor ilmenite is credited with oxygen: LR-1 took 2.3 wt%
+#   O2 from 25 kg of simulant (Toro Medina et al. 2026), LEIA asks for 10 t/yr
+#   scalability, basalt 70035 gave 2.93-4.61 wt% (Gibson et al. 1994), and
+#   liquefaction and storage come after (CryoFILL, Johnson et al. 2023, 2025)
+#   - a separate product, and one feed is never both rock and oxygen.  A wet
+#   ilmenite route dissolved 23.7% of the Fe with no deposit yield (Wajima
+#   2026).  Local aluminium is a supply scenario, not modelled: wire from
+#   stock 99.9% alumina (Walls et al. 2026; leach yields to 44%, Ortega et
+#   al. 2025), mixed alloys from highland electrolysis (Schild et al. 2025;
+#   ~52 kWh/kg O2 in vacuum, Meier et al. 2025), MELT-CR's goal (Henry et al.
+#   2024); hibonite stays bulk rock.  Carbothermal reactors recycle carbon
+#   (Haggerty et al. 2025), so carbon demand is make-up loss: 2.5 t/yr at a
+#   1% loss means 250 t circulating.  Grid studies cable in copper (Thomas et
+#   al. 2023) or aluminium (Barth & Pike 2022); no conductor buyer.  Crops
+#   take soluble P (KH2PO4, NASA TM-111678), and 2.5 t of merrillite is ~505
+#   kg P before losses; schreibersite corrodes to 71% orthophosphate, 23%
+#   phosphite (Gull et al. 2022), so its P value is a contained-P proxy.
+#   Sulfur concrete at 30 wt% S (Katzer & Kobaka 2024) turns 2.5 t/yr into
+#   ~3.4 m3, and whether a customer takes raw sulfide or recovered S is not
+#   said.  LCROSS's 5.6 +/- 2.9 wt% at Cabeus (Colaprete et al. 2010) and
+#   exposed ice in ~3.5% of cold traps (Li et al. 2018) are site
+#   observations, not plant output.  NASA's two-crew 14-day case takes 17.1
+#   kg of N2 gas and no ammonia (Lynch et al. 2023).  A 2 kW regenerative
+#   fuel-cell prototype went to NASA Glenn (Infinity 2026), development, not
+#   an in-situ platinum order.  Oxygen has no row: crew use 0.82 kg a person-
+#   day plus 8.2 kg contingency a habitat (Chen & Sweterlitsch 2022) is a
+#   life-support end use apart from oxidiser.  Helium-3 has no row anywhere:
+#   Bluefors' up-to-10,000 L/yr Interlune agreement (2025) gives no price or
+#   reference conditions, and Itokawa's grains show solar helium, not a grade
+#   (Nagao et al. 2011).
+# Mars orbit.  33 t of water is a third of one 100 t architecture batch for 78
+#   t of hydrolox (Palaszewski 2021); Phobos's and Deimos's metal-OH band
+#   (Fraeman et al. 2014) is not a reserve.  The transit-habitat trade builds
+#   in Al-Li and assembles at Gateway (Ziglar & Elsperman 2024): no Mars-
+#   orbit structure purchase.
+# Mars surface.  NASA's Compass plant makes 300 t of LOX/CH4 in 20 months on a
+#   150 t water stock, trading Earth delivery against ice and soil (Oleson et
+#   al. 2024); 11 t/yr is ~12% of its 90 t/yr equivalent, not a schedule.  Its
+#   4.6 kg/h of CH4 burns atmospheric CO2, which 1 t of imported CO2 would
+#   feed for 79 h: imports are a contingent supplement.  A Mars mission needs
+#   119-4,620 kg of N2 (ICES-2026-238), at most 5,617 kg of NH3 at ideal
+#   conversion, and water and ammonia share one propellant key.  Ammonia is
+#   feedstock for generated, purified N2 (1.216 kg NH3 per kg N2 at best; the
+#   separator, NASA-CR-137484); local N2 is 2.59% of the air, 59.85 kg of
+#   intake per kg at full capture, and arrives mixed with argon (Inglezakis
+#   2026), so 0.30 is a scenario pending a cost comparison.  3 t of shielding
+#   is 15 m2 at HIDH's 20 g/cm2; compacted Mars-1a reaches 30-50 MPa (Chow et
+#   al. 2017).  1 t of sulfur binds a 50/50 sulfur concrete (Wan et al.
+#   2016); Curiosity found elemental S at Convict Lake, in no stated quantity
+#   (NASA 2024).  MGS-1 reduces to Fe and Fe-Si (Nababan et al. 2025), and no
+#   plant is shown to undercut imports.  Heat Shield Rock is 7 wt% Ni
+#   (Schroder et al. 2008) at 50-60 kg (Chappelow & Golombek 2010), 3.5-4.2 kg
+#   of Ni: a find, not an ore.  MOXIE's nickel-ceramic cathode (Hoffman et al.
+#   2023) and a 27.89 g Ni-catalyst bench charge (Franco et al. 2019) are
+#   uses, not markets.  Oxygen has no row: MOXIE made 122 g in 16 runs, up to
+#   12 g/h (NASA 2023), and a human mission would make its ~31 t of ascent
+#   oxygen locally (Hoffman et al. 2022).
 
 _COMMODITY_CLASS: Dict[str, str] = {
     "water":           "propellant",
@@ -1606,6 +1745,24 @@ _NICKEL_IRON_YIELDS: Dict[str, float] = {
     # mean at 0.384-0.395; the 0.3 sits between them.  The table has no Mo:
     # Hidaka et al. 2019, Table 2, gives Cape York (IIIAB) 7.66 +/- 0.35
     # ppm, one meteorite, which supports the scale of the 7 ppm only.
+    # Priced as refined products they are not yet (General_Research rc-1055
+    # to rc-1059).  Each figure is CONTAINED metal at the reference price,
+    # with no conversion, recovery or buyer; a tonne of this alloy holds 7 g
+    # Mo, 1 g W, 0.3 g Re, 40 g Ge and 20 g Ga.  To be sold it would become:
+    #   Mo  technical oxide, >=57% Mo, <0.1% S (IMOA): 12.28 g of it at full
+    #       recovery, $29.07/kg of physical product at $51/kg contained;
+    #   W   APT, 88.5% WO3: ~1.42 g at full recovery.  DLA's Elmet tungsten
+    #       offtake (2026) buys ores, concentrates and sodium tungstate by
+    #       delivery order, quantities redacted: not an APT or asteroid buy;
+    #   Re  99.9% or 99.99% pellets, or APR (Rhenium Alloys); USGS counts
+    #       20-25 t of secondary Re beside the 81 t primary, closed-loop
+    #       catalyst recycling excluded;
+    #   Ge  refinery feed of at least 0.5 wt% Ge, Umicore's intake (more than
+    #       half its feed is recycled): 125x enrichment of this alloy first;
+    #       140 t was refinery output outside the U.S., recycling included,
+    #       in USGS's 2020 Yearbook;
+    #   Ga  high-purity 6N or 7N (Nichia), whose output was ~320 t in 2024
+    #       (MCS 2025), against the 900 t low-purity proxy.
     "copper":     1.5e-4,  # 150 ppm
     "germanium":  4.0e-5,  #  40 ppm (IIIAB ~40, IAB up to 500)
     "gallium":    2.0e-5,  #  20 ppm (IIIAB ~20)
@@ -1645,6 +1802,17 @@ _NICKEL_IRON_YIELDS: Dict[str, float] = {
 # That is the conservative direction of a known understatement: LL-chondrite
 # metal holds 50-220 ppm precious metals (Kargel 1994), against the ~48 this
 # gives an S-type's.
+# The ratios below stay judgement (General_Research rc-433).  The measured
+# comparator is ordinary-chondrite metal only, and differs by group: Gilmour &
+# Herd 2020, Table 4, taenite/kamacite for H Ru 3.3, Pd 5.4, Os 2.1, Ir 1.9,
+# Pt 3.0; L Ru 1.9, Rh 1.5, Pd 3.3, Os 2.4, Ir 2.2, Pt 2.2; LL Ru 3.5, Rh 3.0,
+# Pd 4.5, Os 1.9, Ir 1.9, Pt 2.2.  Ru, Os and Ir run near 2, not this
+# table's 1.0, but no class-specific transfer basis is chosen.
+# Kamacite's 6.5 wt% Ni is the IIIAB analogue's.  An enstatite (Xe) body's
+# kamacite is poorer: six EH3 spots in PCA 91461 hold 2.60-3.17 wt% Ni
+# (Sikdar & Rai 2021, Table 3), with Ni-rich perryite beside it, so the
+# class's Ni is overstated by this default.  An EH- or assay-specific grade
+# belongs in a scenario with its phase mass stated (rc-1045).
 _KAMACITE_NI     = 0.065
 _TAENITE_NI      = 0.30
 _TETRATAENITE_NI = 0.50
@@ -1995,6 +2163,11 @@ MINERAL_REFERENCE: List[dict] = [
                  "Was $11/kg until data contract 1.24.0.  Stainless "
                  "alloying."),
          ref_price_date=_MCS_2026_DATE),
+    # Ilmenite's and perovskite's Ti is credited at this SPONGE price with no
+    # oxide-to-sponge chain.  A real sponge buy is a qualified lot: MIDHANI's
+    # July 2025 call is a 1,500 kg Grade II lot (Kroll, vacuum-distilled, O
+    # <= 0.060 wt%) beside ~600 t a year, 4.75 t of ideal ilmenite or 4.26 t
+    # of perovskite at full recovery (rc-1060).
     dict(_new_element("titanium", "Ti", 4.51, 12.00,
                  "Titanium sponge, U.S. imports, landed duty-paid unit value, "
                  "$12/kg for 2025e (USGS MCS 2026 v1.3, Titanium and Titanium "
@@ -2108,6 +2281,10 @@ MINERAL_REFERENCE: List[dict] = [
         "kind":                  "mineral",
         "formula":               "Fe3O4",
         "density_gcm3":          5.17,
+        # A concentrate sale is a different route, not modelled: Fortescue's
+        # Iron Bridge makes a 67% Fe product and realised $120 per DRY tonne
+        # of magnetite while shipping 9.0 M WET tonnes in FY26 (two bases),
+        # and no buyer of asteroid concentrate is on record (rc-1093).
         "yields": {"iron": 0.724},   # stoichiometric Fe in Fe3O4
         "ref_price_usd_per_kg":  None,
         "ref_price_date":        None,
@@ -2161,6 +2338,10 @@ MINERAL_REFERENCE: List[dict] = [
     },
     {   # ── Chromite ─────────────────────────────────────────────────────
         # FeCr2O4: Fe 55.85, Cr 104.00, O 64.00 of 223.84.
+        # A concentrate sale is a different route, not modelled: Tharisa's
+        # metallurgical product is 40-42 wt% Cr2O3 with under 5% silica, and
+        # USGS's gross chromite ore was $290/t in 2025e; neither prices
+        # asteroid concentrate (rc-1086).
         "name":                  "chromite",
         "kind":                  "mineral",
         "formula":               "FeCr2O4",
@@ -2202,8 +2383,17 @@ MINERAL_REFERENCE: List[dict] = [
         "density_gcm3":          2.80,
         "yields": {"carbon dioxide": 0.44},
         "ref_price_usd_per_kg":  0.02,           # US crushed stone, $18.50/t 2025e (USGS MCS 2026)
-        "ref_price_date":        _NEW_ROW_PRICE_DATE,
-        "notes":                 "Calcite, dolomite, breunnerite: 2-5 wt% of CI "
+        # Dated to the edition it cites since data contract 1.25.0 (was MCS
+        # 2025's publication date; rc-1024).
+        "ref_price_date":        _MCS_2026_DATE,
+        "notes":                 "Priced as an aggregate scenario: all U.S. crushed "
+                                 "stone, $18.50/t for 2025e (USGS MCS 2026), "
+                                 "rounded; limestone and dolomite were $14.28 and "
+                                 "$15.24/t across all end uses in 2023 (USGS "
+                                 "Minerals Yearbook).  No qualifying product or "
+                                 "landing market is specified, and the annual "
+                                 "market is the unlimited sentinel.  "
+                                 "Calcite, dolomite, breunnerite: 2-5 wt% of CI "
                                  "chondrites.  Calcining releases the CO2.  0.44 "
                                  "is calcite's stoichiometric CO2 (0.4397), an "
                                  "end-member scenario for a generic carbonate: "
@@ -2513,7 +2703,14 @@ MINERAL_REFERENCE: List[dict] = [
         "ref_price_date":        _REF_PRICE_DATE,
         "notes":                 "Feldspar group; basaltic-crust marker.  Priced "
                                  "as feldspar, whose marketable production "
-                                 "averaged $110/t in 2025e (USGS MCS 2026).",
+                                 "averaged $110/t in 2025e (USGS MCS 2026), with "
+                                 "no grade, recovery or product qualification "
+                                 "documented: an industrial soda feldspar is "
+                                 "~10.5 wt% Na2O at a set grind (Sibelco PGW13N), "
+                                 "where eucrite plagioclase is calcic, An91-96 "
+                                 "(Dhaliwal et al. 2023).  Its annual market is "
+                                 "the unlimited sentinel; world feldspar output "
+                                 "was 31.0 Mt in 2025e.",
     },
     # Spinel, phyllosilicates and generic oxides: no row cites a price, grade,
     # date or delivery basis, and they are three different products.  Their
@@ -2569,6 +2766,17 @@ MINERAL_REFERENCE: List[dict] = [
     # $0.64/kg (MCS 2025, p. 83), and Platts' N330 carbon black, ~$1.83/kg
     # ex-works US Gulf (May 2025), are other products (rc-508).  Organics'
     # 0.50 names no product or market at all (rc-509).
+    # What each phase IS (General_Research rc-930): AsteroidCatalog's
+    # `organics` is SOLUBLE organic matter (0.012 kg/kg of a B-type) and its
+    # `carbon` the insoluble macromolecular and graphitic carbon (0.028).
+    # Bennu's soluble organics are many compounds (Glavin, Dworkin et al.
+    # 2025), and a polymeric particle was unchanged by water (Sandford,
+    # Gainsforth et al. 2025); neither maps to a commercial product, so the
+    # "kerogen-like" sale of soluble feed is a scenario with no conversion.
+    # A graphite sale would be a qualified product, not generic carbon: NMG's
+    # conditional 13,000 t/yr of anode material for Panasonic (99.97% C,
+    # 360-370 mAh/g benchmark) and 30,000 t/yr of concentrate under a
+    # separate arrangement (NMG Q1 and Q3 2026 filings) (rc-1087).
     {   # ── Carbon (amorphous / graphitic) ───────────────────────────────
         "name":                  "carbon",
         "kind":                  "mineral",
@@ -2577,7 +2785,10 @@ MINERAL_REFERENCE: List[dict] = [
         "yields": {},
         "ref_price_usd_per_kg":  0.20,           # bulk industrial carbon black
         "ref_price_date":        _REF_PRICE_DATE,
-        "notes":                 "Amorphous / graphitic carbon (not gem diamond).",
+        "notes":                 "Amorphous / graphitic carbon (not gem diamond): "
+                                 "the insoluble macromolecular and graphitic "
+                                 "carbon of AsteroidCatalog's `carbon` phase, at "
+                                 "a scenario price with no graphite grade.",
     },
     {   # ── Organics ─────────────────────────────────────────────────────
         "name":                  "organics",
@@ -2587,7 +2798,11 @@ MINERAL_REFERENCE: List[dict] = [
         "yields": {},
         "ref_price_usd_per_kg":  0.50,
         "ref_price_date":        _REF_PRICE_DATE,
-        "notes":                 "Complex organic macromolecules (kerogen-like).",
+        "notes":                 "AsteroidCatalog's `organics` phase is SOLUBLE "
+                                 "organic matter; it is valued here as a "
+                                 "kerogen-like product, a scenario with no "
+                                 "stated conversion, recoverable mass or market.  "
+                                 "The 1.0e12 kg/yr market is a scenario too.",
     },
 ]
 
@@ -2866,6 +3081,8 @@ _SOURCE_BY_ROW: Dict[str, str] = {
     "merrillite":     _PHOSPHATE_ROCK_PROXY,
     "chlorapatite":   _PHOSPHATE_ROCK_PROXY,
     "hibonite":       "bulk-rock sensitivity: no hibonite quote",
+    "carbonates":     ("aggregate scenario: USGS MCS 2026 all U.S. crushed "
+                       "stone, 2025e, rounded"),
     # data contract 1.24.0: the MCS 2026 re-pins name their series
     "sulfur":         ("USGS MCS 2026 Sulfur: U.S. average unit value, "
                        "f.o.b. mine and/or plant, 2025e"),

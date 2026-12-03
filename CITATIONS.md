@@ -111,7 +111,12 @@ The **quote snapshots** in `spacevalue/quotes/` are Yahoo Finance closes of
 COMEX and NYMEX front-month futures (GC=F, SI=F, PL=F, PA=F, HG=F), recorded
 on the date each file is named for. `metals-2026-10-07` was not recorded at
 the time: it holds the closes recovered exactly from economicspace's Stage 2
-tables of that date, and its `note` column says so.
+tables of that date, and its `note` column says so. Its `source` (yfinance)
+and `close_date` (2026-09-29) columns are inherited labels, not an observed
+Yahoo response: Yahoo's history now shows different 2026-09-29 closes for all
+five, and its pages keep neither the original response nor the contract roll
+(General_Research rc-702, open). A snapshot is never edited, so the rows stay
+as recorded; they are reconstructions of economicspace's tables.
 
 A price is a price **on a date**. Every row carries `catalog_date`, the
 day its quotes were recorded, and `ref_price_date` for its reference figure;
@@ -471,6 +476,116 @@ Cited in code comments beside a value they explain; none reaches a value.
   (rc-508); Cabri, Harris & Weiser 1996 (native PGM, rc-512); Kutyrev et
   al. 2023, Lithosphere 2023(1):126 (awaruite, rc-513); IMF WP 2024/077 and
   Banque de France Eco Notepad 419 (elasticity, rc-507).
+
+## Buyer and product comparators
+
+Beside the in-space allocations and utility factors, the Earth product rows
+and the cargo recovery scalar (data contract 1.25.0; General_Research
+rc-381, rc-433, rc-824, rc-892, rc-902, rc-929, rc-930, rc-941, rc-971,
+rc-977, rc-980, rc-994, rc-1010, rc-1015, rc-1024, rc-1027 to rc-1040,
+rc-1045, rc-1048, rc-1055 to rc-1060, rc-1062 to rc-1077, rc-1079 to
+rc-1082, rc-1085 to rc-1093, rc-1099, rc-1101 to rc-1104). Each is a use,
+a product specification, a design study or a single offer; none is a
+purchase of asteroid material or calibrates a value, and the comments in
+`spacevalue/catalog.py` and `spacevalue/cargo.py` say what each shows.
+Titles are as the General_Research registry records them.
+
+- **The sources**:
+  - Amy C. Tolcin (2025), *2020 Minerals Yearbook: Germanium*, USGS Minerals Yearbook advance release, March 2025, <https://pubs.usgs.gov/myb/vol1/2020/myb1-2020-germanium.pdf>.
+  - Barta et al (2015), *Environmental Control and Life Support Systems for Mars Missions - Issues and Concerns for Planetary Protection*, NASA JSC-CN-33516, <https://ntrs.nasa.gov/citations/20150009498>.
+  - Barth and Pike (2022), *Lunar Power Transmission for Fission Surface Power*, NETS-2022; NTRS 20220002315, <https://ntrs.nasa.gov/citations/20220002315>.
+  - Bluefors (2025), *Bluefors to source helium-3 from the Moon with Interlune*, Buyer announcement, <https://bluefors.com/press-releases/bluefors-to-source-helium-3-from-the-moon-with-interlune-to-power-next-phase-of-quantum-industry-growth/>.
+  - Briana R. Zamora (2025), *NASA reports terrestrial fabrication and delivery of the HALO primary structure*, NASA mission update, <https://www.nasa.gov/missions/artemis/nasa-welcomes-gateway-lunar-space-stations-halo-module-to-us/>.
+  - Bryan A. Palaszewski (2021), *Martian Moons and Space Transportation Using Chemical and Electric Propulsion Options*, NASA NTRS 20210010469 book chapter draft, <https://ntrs.nasa.gov/citations/20210010469>.
+  - Bureau of International Recycling (2026), *World Steel Recycling in Figures 2021–2025, summary of the 17th edition*, BIR Gothenburg Ferrous Division statistical release, <https://www.bir.org/news-press/news/1000042794-ir-gothenburg-2026-ferrous-division-statistics-17th-edition-of-world-steel-recycling-in-figures>.
+  - Cabri; Harris; Weiser (1996), *Mineralogy and distribution of PGM placer deposits of the world*, Exploration and Mining Geology 5(2):73-167, <https://www.geokniga.org/bookfiles/geokniga-mineralogyanddistributionofplatinum-groupmineralplacerdepositsofworld.pdf>.
+  - Chappelow and Golombek (2010), *Event and conditions that produced the iron meteorite Block Island on Mars*, JGR Planets 115, section 1 paragraphs 6–7, <https://doi.org/10.1029/2010JE003666>.
+  - Chen, T.T.; Sweterlitsch, J.J (2022), *Trade Study Analysis of a Cryogenic Oxygen Architecture for Lunar Outpost Life Support*, ICES-2022-417 / NASA NTRS 20220006740, <https://ntrs.nasa.gov/citations/20220006740>.
+  - Chow, Chen, Zhong and Qiao (2017), *Direct Formation of Structural Components Using a Martian Soil Simulant*, Scientific Reports 7:1151, <https://doi.org/10.1038/s41598-017-01157-w>.
+  - Cline et al (2025), *Evaluating Basalt Fabric in Stuffed Whipple and Multishock Shields Through Comparative Hypervelocity Tests*, 9th European Conference on Space Debris, <https://ntrs.nasa.gov/citations/20250001790>.
+  - Colaprete et al (2010), *Detection of water in the LCROSS ejecta plume*, Science 330:463–468 (journal issue), <https://doi.org/10.1126/science.1186986>.
+  - Defense Logistics Agency / Elmet Technologies, LLC (2026), *DLA Tungsten Ores and Concentrates Offtake Agreement with Elmet (Sept. 11, 2026; SEC Exhibit 10.5)*, Elmet Group Co. Form 8-K, Exhibit 10.5: DLA IDIQ contract, <https://www.sec.gov/Archives/edgar/data/2101698/000121390026099734/ea030468201ex10-5.htm>.
+  - Dhaliwal, Day & Tait (2023), *Pristinity and petrogenesis of eucrites*, Meteoritics & Planetary Science 58(2), 275–295, <https://doi.org/10.1111/maps.13945>.
+  - ESA (2022), *Metal 3D Printer TD and specimen characteristics*, ESA technical specification, <https://youbenefit.spaceflight.esa.int/wp-content/uploads/2022/01/Overview-of-Metal-3D-Printer-TD-and-specimen-characteristics.pdf>.
+  - ESA (2024), *ESA metal 3D printing demonstration on ISS*, ESA flight project accounts, <https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/ESA_launches_first_metal_3D_printer_to_ISS>.
+  - EUMETSAT (2025), *Meteosat Third Generation Sounder 1 travels into orbit*, EUMETSAT operator mission account, <https://www.eumetsat.int/features/meteosat-third-generation-sounder-1-travels-orbit>.
+  - Eutelsat Communications (2015), *EUTELSAT 115 West B begins ascent to geostationary orbit*, Eutelsat mission operator release, 12 March 2015, <https://www.mynewsdesk.com/eutelsat/pressreleases/eutelsat-115-west-b-world-first-all-electric-satellite-begins-ascent-to-geostationary-orbit-1129357>.
+  - Fortescue (2022), *Fortescue Iron Bridge first ore into the processing plant*, Company release, <https://www.fortescue.com/en/articles/fortescue-s-iron-bridge-magnetite-project-marks-first-ore-into-processing-plant>.
+  - Fortescue (2026), *Fortescue FY26 Annual Report and Appendix 4E*, ASX release, Operating and Financial Review, <https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03123259-6A1339350%26v%3Dundefined#page=41>.
+  - Fraeman et al (2014), *Spectral absorptions on Phobos and Deimos in the visible/near infrared wavelengths*, Icarus 229, <https://www.sciencedirect.com/science/article/abs/pii/S0019103513004934>.
+  - George et al (2024), *Space radiation measurements during the Artemis I lunar mission*, Nature 634:48-52 (2024), <https://doi.org/10.1038/s41586-024-07927-7>.
+  - Gibson, Knudsen, Bruenemen, Allen, Kanamori and McKay (1994), *Reduction of lunar basalt 70035: Oxygen yield and reaction product analysis*, Journal of Geophysical Research 99(E5), NTRS abstract, <https://ntrs.nasa.gov/citations/19950028432>.
+  - Gilmour & Herd (2020), *In situ PGE analysis of ordinary-chondrite kamacite and taenite*, Meteoritics & Planetary Science 55(3):679-702, <https://doi.org/10.1111/maps.13436>.
+  - Ginés-Palomares et al (2023), *Laser melting manufacturing of large elements of lunar regolith simulant for paving on the Moon*, Scientific Reports 13:15593, <https://doi.org/10.1038/s41598-023-42008-1>.
+  - Glavin, D. P., Dworkin, J. P., et al (2025), *Abundant ammonia and nitrogen-rich soluble organic matter in samples from asteroid (101955) Bennu*, Nature Astronomy 9:199-210 (CC-BY-4.0), <https://doi.org/10.1038/s41550-024-02472-9>.
+  - Goins, Yorio, Sanwo and Brown (1996), *Seed-to-seed growth of superdwarf wheat and Arabidopsis using red light-emitting diodes*, NASA TM-111678; NTRS 19960027434, <https://ntrs.nasa.gov/citations/19960027434>.
+  - Grotenrath, R.; Kashani, A.; Hauser, D.; Johnson, W.L (2021), *Analysis of Oxygen Liquefaction with Transient Flow Rates for ISRU Systems*, Cryogenic Engineering Conference / NASA NTRS 20210020351, <https://ntrs.nasa.gov/citations/20210020351>.
+  - Gull, M.; Feng, T.; Pasek, M.A (2022), *Results of an Eight-Year Extraction of Phosphorus Minerals within the Seymchan Meteorite*, Life 12(10):1591; DOI 10.3390/life12101591, <https://doi.org/10.3390/life12101591>.
+  - Haggerty et al (2025), *Environmental Testing of a Fully Automated Carbothermal Reactor for Lunar Oxygen Production*, ICES-2025-200; NTRS 20250004151, <https://ntrs.nasa.gov/citations/20250004151>.
+  - Harry W. Jones (2021), *Should Oxygen, Hydrogen, and Water on the Moon Be Provided by Earth Supply, Life Support Recycling, or Regolith Mining?*, ICES-2021-147, oxygen-from-regolith discussion, subsections A–B, NTRS 20210019592, <https://ntrs.nasa.gov/api/citations/20210019592/downloads/ICES-2021-147.pdf>.
+  - Henry et al (2024), *Metal Extraction Lunar Technology from Carbothermal Reduction*, NASA Marshall Jamboree and Poster Expo; NTRS 20240004706, <https://ntrs.nasa.gov/citations/20240004706>.
+  - Hoffman, Hinterman, Hecht, Rapp and Hartvigsen (2023), *18 Months of MOXIE operations on the surface of Mars*, Acta Astronautica 210, 547–553, operations description, <https://doi.org/10.1016/j.actaastro.2023.04.045>.
+  - Hoffman, J.A.; Hecht, M.H.; Rapp, D.; et al (2022), *Mars Oxygen ISRU Experiment (MOXIE)—Preparing for human Mars exploration*, Science Advances 8:eabp8636, <https://doi.org/10.1126/sciadv.abp8636>.
+  - Infinity Fuel Cell and Hydrogen (2026), *Infinity Fuel Cell and Hydrogen Q3 2026 company update*, Vendor delivery announcement, <https://infinityfuel.com/news/infinity-fuel-cell-and-hydrogen-q3-2026-company-update/>.
+  - International Molybdenum Association (2026), *Global molybdenum production and use rises in 2025*, International Molybdenum Association data release and market series, <https://www.imoa.info/news-events-blog/latest-news-details.php?lang=en&objectID=835>.
+  - International Molybdenum Association (2026), *Molybdenum Processing: roasted molybdenite concentrate*, International Molybdenum Association product reference, <https://www.imoa.info/molybdenum/molybdenum-processing.php>.
+  - ISRO Liquid Propulsion Systems Centre (2026), *LPSC Propulsion Systems: INSAT*, ISRO Liquid Propulsion Systems Centre, Satellite Propulsion Systems section, <https://www.lpsc.gov.in/propulsionsystems.html>.
+  - ISS National Laboratory (2023), *Fueling the Low Earth Orbit Economy: Orbit Fab Gas Stations in Space*, ISS National Lab Upward project account, <https://issnationallab.org/upward/upward-orbit-fab-furphy/>.
+  - J. E. Clifford; R. W. Sexton (1973), *Evaluation of Electrochemical Nitrogen/Hydrogen Gas Separator*, NASA-CR-137484, NTRS 19750005860, <https://ntrs.nasa.gov/citations/19750005860>.
+  - Johnson, W.L.; Grotenrath, R.J.; Balasubramaniam, R.; et al (2023), *Cryogenic Fluid In-Situ Liquefaction for Landers: Prototype Demonstration*, ASCEND / NASA NTRS 20230013346, <https://ntrs.nasa.gov/citations/20230013346>.
+  - Johnson, W.L.; Grotenrath, R.J.; Johnson, K.; et al (2025), *Demonstration of Liquefaction for Lunar and Martian Surfaces using Tube-on-Tank Heat Exchanger with an Integrated Cryocooler and Prototype Lander Tank*, NASA/TP-20250000432, <https://ntrs.nasa.gov/citations/20250000432>.
+  - Kabemba, Mutombo & Waters (2025), *A Predictive Geometallurgical Framework for Flotation Kinetics in Complex Platinum Group Metal Orebodies: Mode of Occurrence-Based Modification of the Kelsall Model Using Particle Swarm Optimization*, Minerals 15(7):701, <https://doi.org/10.3390/min15070701>.
+  - Katzer and Kobaka (2024), *Regolith as raw material for the production of aggregates and concrete-like composites on the Moon*, Archives of Civil Engineering 70(4), 199–214, <https://doi.org/10.24425/ace.2024.151888>.
+  - Kulkarni et al (2024), *Lunar regolith beneficiation testbed*, Frontiers in Space Technologies 4:1328341 (published 12 January 2024), <https://doi.org/10.3389/frspt.2023.1328341>.
+  - Li et al (2018), *Direct evidence of surface exposed water ice in the lunar polar regions*, PNAS 115:8907–8912, <https://doi.org/10.1073/pnas.1802345115>.
+  - Lynch, C. S., et al (2023), *Logistics Rates and Assumptions for Future Human Spaceflight Missions Beyond LEO*, AIAA ASCEND Conference 2023, Las Vegas NV; AIAA 2023-4617; doi 10.2514/6.2023-4617 (Crossref-checked R80); NTRS accession 20230012635, <https://doi.org/10.2514/6.2023-4617>.
+  - Meier, A.J.; Olson, J.; Essumang, D.; et al (2025), *Molten Regolith Electrolysis Testing Performed in Vacuum at Kennedy Space Center: Analysis of the Retrieved Core Sample*, LSIC Spring Meeting / NASA NTRS 20250004983, <https://ntrs.nasa.gov/citations/20250004983>.
+  - Mishra Dhatu Nigam Limited (2025), *Expression of interest for Grade II unwrought titanium sponge*, MIDHANI tender MDN/PUR/EOI/TITANIUM SPONGE/2025-26, July 3, <https://midhani-india.in/WordPress-content/uploads/2025/07/FINAL-EOI-TITANIUM-SPONGE.pdf>.
+  - Momentus Inc (2023), *Momentus, first Vigoride-5 orbital raise using water MET*, Momentus investor release, May 8, 2023, <https://investors.momentus.space/news-releases/news-release-details/momentus-achieves-first-orbit-raise-pioneering-propulsion-system>.
+  - Nababan et al (2025), *Iron (alloy) extraction on Mars through carbothermic reduction of regolith: a thermodynamic assessment and experimental study*, Acta Astronautica 234:707–720, <https://doi.org/10.1016/j.actaastro.2025.05.005>.
+  - Nagao et al (2011), *Irradiation history of Itokawa regolith material deduced from noble gases in the Hayabusa samples*, Science 333:1128–1131 (2011), <https://pubmed.ncbi.nlm.nih.gov/21868672/>.
+  - NASA (2014), *Human Integration Design Handbook, Mars regolith shielding*, NASA/SP-2010-3407 REV1, <https://www.nasa.gov/wp-content/uploads/2023/03/human-integration-design-handbook-revision-1.pdf#page=542>.
+  - NASA (2020), *NASA Awards Artemis Contract for Gateway Logistics Services*, NASA procurement announcement, <https://www.nasa.gov/news-release/nasa-awards-artemis-contract-for-gateway-logistics-services/>.
+  - NASA (2023), *NASA’s Oxygen-Generating Experiment MOXIE Completes Mars Mission*, NASA mission results, <https://www.nasa.gov/solar-system/nasas-oxygen-generating-experiment-moxie-completes-mars-mission/>.
+  - NASA (2026), *NASA Fosters Development of Lunar Resource-Seeking Technologies*, NASA award announcement, <https://www.nasa.gov/technology/nasa-fosters-development-of-lunar-resource-seeking-technologies/>.
+  - NASA and USAspending (2025), *NASA SBIR Phase III 2 kW Fuel Cell Regenerative Fuel Cell Project*, USAspending definitive contract 80NSSC25C0453, <https://www.usaspending.gov/award/CONT_AWD_80NSSC25C0453_8000_-NONE-_-NONE->.
+  - NASA Glenn Research Center (2026), *LEIA Topic 2 Technical Performance Metrics and Desired System Characteristics*, NASA Glenn NextSTEP-3 Appendix A, final solicitation 80GRC026R0008, Attachment B2, <https://govtribe.com/file/government-file/attachment-b2-topic-2-technical-performance-measures-dot-pdf>.
+  - NASA Office of Inspector General (2026), *Canceled or Repurposed Artemis Campaign Systems*, NASA OIG interim memorandum ML-26-002, <https://oig.nasa.gov/wp-content/uploads/2026/06/interim-memo-ml-26-002-nasas-management-of-programs-and-projects-after-mission-termination-artemis-campaign-systems.pdf>.
+  - NASA/JPL-Caltech/MSSS (2024), *Curiosity captures close-up of sulfur crystals*, NASA Science PIA26307, <https://science.nasa.gov/resource/curiosity-captures-close-up-of-sulfur-crystals/>.
+  - Nichia (2026), *Nichia high-purity gallium metal grades*, Nichia product specification, <https://www.nichia.co.jp/en/product/semiconductor_materials.html>.
+  - Northrop Grumman SpaceLogistics (2026), *SpaceLogistics Mission Extension Vehicle Services*, Provider service page, Mission Extension Vehicle Services section, <https://www.northropgrumman.com/what-we-do/space/space-logistics-services>.
+  - Nouveau Monde Graphite (2026), *Nouveau Monde Graphite Q1 2026 filing, graphite pricing discussion*, SEC EDGAR Form 6-K exhibit 99.2, <https://www.sec.gov/Archives/edgar/data/1649752/000110465926059429/nmg-20260512xex99d2.htm>.
+  - Nouveau Monde Graphite (2026), *Nouveau Monde Graphite Q3 2026 management discussion and analysis*, Q3 2026 company filing, <https://nmg.com/wp-content/uploads/2026/11/MDA-Q3-2026-ENG-VF.pdf>.
+  - Oleson et al (2024), *Kiloton Class ISRU Systems for LO2/LCH4 Propellant Production on the Mars Surface*, AIAA SciTech 2024; NTRS 20230017069, <https://ntrs.nasa.gov/citations/20230017069>.
+  - Orbit Fab (2022), *Orbit Fab Announces Hydrazine Refueling Service on Orbit*, Vendor offer, 30 August 2022, <https://www.orbitfab.com/news/hydrazine-fuel-price/>.
+  - Orbit Fab (2026), *Orbit Fab missions, Kamino*, Project operator mission listing, <https://www.orbitfab.com/missions/>.
+  - Orbit Fab (n.d.), *RAFTI Low Pressure Datasheet, DOC-00133 Rev A*, Manufacturer technical datasheet, compatible media, p. 1, <https://www.orbitfab.com/wp-content/uploads/DOC-00133A_RAFTI_Low_Pressure_Datasheet.pdf>.
+  - Orbit Fab and Astroscale U.S (2022), *Astroscale U.S. and Orbit Fab Sign First On-Orbit Satellite Fuel Sale Agreement*, Joint company announcement, 11 January 2022, <https://www.orbitfab.com/news/astroscale-fuel-sale/>.
+  - Ortega, J.N.; Sander, T.P.; Smith, J.D.; et al (2025), *Extraction of Aluminum from Lunar Regolith through Molten Salt Electrolysis*, Acta Astronautica 235:17–28, <https://doi.org/10.1016/j.actaastro.2025.04.064>.
+  - Patiño, Ruiz, Gomez, Cruz, Dyke and Ramirez (2024), *Seismic assessment of a long-term lunar habitat*, Acta Astronautica 214, 414-426 (Jan. 2024 issue; first published Nov. 2023), <https://doi.org/10.1016/j.actaastro.2023.11.004>.
+  - Paz, A.J. (NASA Johnson Space Center) (2023), *Technology Assessment for Producing Propellant From Lunar Water*, NASA Exploration Science Forum 2023 abstract; NASA NTRS 20230005189, <https://ntrs.nasa.gov/citations/20230005189>.
+  - Perry, Carrasquillo and Harris (2006), *Atmosphere Revitalization Technology Development for Crewed Space Exploration*, 44th AIAA Aerospace Sciences Meeting; NTRS 20060007774, <https://ntrs.nasa.gov/citations/20060007774>.
+  - Rhenium Alloys (2026), *Rhenium Alloys pellet grades and feed forms*, Rhenium Alloys product reference, <https://rhenium.com/rhenium/>.
+  - Sandford, Gainsforth et al (2025), *Nitrogen- and oxygen-rich organic material indicative of polymerization in pre-aqueous cryochemistry on Bennu’s parent body*, Nature Astronomy 9:1803–1811, <https://doi.org/10.1038/s41550-025-02694-5>.
+  - Schild, T.; Lomax, B.A.; Conti, M.; et al (2025), *Characterization of metal products from the molten salt electrolysis of lunar highland regolith simulants*, Acta Astronautica 232:1–13, <https://doi.org/10.1016/j.actaastro.2025.02.021>.
+  - Schröder et al (2008), *Meteorites on Mars observed with the Mars Exploration Rovers*, JGR Planets 113 E06S22, paragraph 12, <https://doi.org/10.1029/2007JE002990>.
+  - Shanghai Metals Market (2026), *SMM CIF Rotterdam 88.5% APT tungsten assessment (Nov. 5, 2026)*, Shanghai Metals Market (SMM), Tungsten price page, <https://www-old.metal.com/price/Minor-Metals/Tungsten>.
+  - Sibelco (2025), *Na-Feldspar PGW13N Technical Data*, Sibelco product sheet, JAN25, English v1.00, <https://api-shop.sibelco.com/medias/Na-Feldspar-PGW13N-TDS-NUL-ES-JAN25-EN-1.0.pdf?context=bWFzdGVyfHJvb3R8Njk3NTV8YXBwbGljYXRpb24vcGRmfGFHUTRMMmhpWWk4NU1EZ3pNREU1T0RnMk5qSXlMMDVoTFVabGJHUnpjR0Z5WDFCSFZ6RXpUbDlVUkZOZlRsVk1YMFZUWDBwQlRqSTFYMFZPWHpFdU1DNXdaR1l8ZTIzNDlkYjQxYmY4NzdhMzg5NDEwMGQ2ODQxNDYzYzkyNmVkY2IzYmY1Nzk0ZGM5Mzc4NzA2NzAyNGFiZTdiZA>.
+  - Space42 / Thuraya (2025), *Space42’s Thuraya-4 Satellite Successfully Launched Into Orbit*, Thuraya and Space42 launch release, <https://www.thuraya.com/en/press-centre/2024/space42s-thuraya-4-satellite-successfully-launched-into-orbit/>.
+  - Srinivasan, S., et al (1994), *Proton exchange membrane fuel cells for space and electric vehicle applications (Dual-Use Space Technology Transfer Conference Vol. 2)*, Dual-Use Space Technology Transfer Conference and Exhibition, Volume 2; NTRS 19960022614, <https://ntrs.nasa.gov/citations/19960022614>.
+  - Tharisa (2024), *Tharisa Minerals: chrome concentrate product grades*, Tharisa Integrated Annual Report 2024, <https://www.tharisa.com/pdf/investors/annual-reports/2024/tharisa-ir-2024-web.pdf#page=39>.
+  - Thomas, Granger and Csank (2023), *Lunar Microgrid Trade Studies to Define Interface Converter Requirements*, 2023 ASCEND; NTRS 20230013199, <https://ntrs.nasa.gov/citations/20230013199>.
+  - Toro Medina et al (2026), *Large-scale demonstration of molten regolith electrolysis for oxygen production in a relevant environment*, ICES-2026-300; NTRS 20260003760, <https://ntrs.nasa.gov/citations/20260003760>.
+  - U.S. Geological Survey (2025), *2023 Minerals Yearbook: Stone (Crushed), advance tables*, USGS Minerals Yearbook Volume I, Tables 2 and 10, <https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/files/myb1-2023-stonec-ert.xlsx>.
+  - Umicore (2026), *Umicore Germanium Recycling and Refining*, Umicore refinery disclosure, <https://www.umicore.com/en/markets-products/metals/germanium/germanium-refining/>.
+  - Vassilis J. Inglezakis (2026), *From thin air: Atmospheric processing for multi-gas extraction on Mars*, Chemical Engineering Research and Design 232:334–346, <https://doi.org/10.1016/j.cherd.2026.07.009>.
+  - W. H. Langer (2011), *Aggregate Resource Availability in the Conterminous United States*, USGS Open-File Report 2011-1119, p. 45, <https://pubs.usgs.gov/of/2011/1119/pdf/OF11-1119_report_508.pdf>.
+  - Wajima, T (2026), *Iron Recovery from Ilmenite via Mechanochemical Treatment, Acid Leaching, and Electrodeposition for Lunar Resource Utilization*, ACS Omega 11:66091–66099, <https://doi.org/10.1021/acsomega.6c02063>.
+  - Walls, X.; Ellery, A.; Marczenko, K.; Wanjara, P (2026), *An aluminum production chain for the Moon: Experimental demonstration of aluminum metal extraction for in-situ resource utilization*, Advances in Space Research 77:3769–3790, <https://doi.org/10.1016/j.asr.2025.11.079>.
+  - Wan, Wendner and Cusatis (2016), *A novel material for in situ construction on Mars: experiments and numerical simulations*, Construction and Building Materials 120, <https://www.sciencedirect.com/science/article/pii/S095006181630770X>.
+  - Wilson, J. W., Townsend, L. W., et al (1991), *Transport methods and interactions for space radiations (NASA RP-1257)*, "NASA Reference Publication 1257, Langley Research Center / Lawrence Berkeley Laboratory / Old Dominion University; NTRS 19920006738", <https://ntrs.nasa.gov/citations/19920006738>.
+  - World Steel Association (2026), *World Steel in Figures 2026, trade in ferrous scrap*, World Steel Association, Raw Materials, <https://worldsteel.org/data/world-steel-in-figures/world-steel-in-figures-2026/>.
+  - Ziglar and Elsperman (2024), *Deep Space Habitat Primary Structure - A Comparison between Metallic, Inflatable, and Composite Materials*, ASCEND 2024; NTRS 20240007484, <https://ntrs.nasa.gov/citations/20240007484>.
 
 ## Delivery-route figures in the destination notes
 

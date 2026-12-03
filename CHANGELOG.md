@@ -10,6 +10,44 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
+### 1.25.0 - 2026-12-03
+
+**The ammonia ceiling counts NH3, and the scenarios say what no buyer has
+said.** One number moves:
+
+- **Ammonia's Earth market, 1.6e11 → 1.945e11 kg/yr.** The row prices and
+  caps kilograms of NH3, but the ceiling was USGS's nitrogen content; it is
+  now converted at 17.0305/14.007 (rc-902). It moves `annual_market_kg` at
+  Earth surface only; in space ammonia sells into the propellant share.
+- **Carbonates** are dated to the MCS 2026 figure they cite (2026-02-06, was
+  2025-01-31) and labelled an aggregate scenario in `ref_price_source` and
+  `notes` (rc-1024).
+- **`notes`** on plagioclase (grade, product and the unlimited ceiling,
+  rc-1015), carbon and organics (what AsteroidCatalog's phases are, and that
+  their sale is a scenario, rc-930).
+
+Comments only, no output: a block after the class shares, "the allocations
+are not orders", gives for each in-space destination what the record shows
+of use, product and offers and what a buyer case would need, every
+allocation and utility kept as a scenario (rc-977, rc-980, rc-1010, rc-1027
+to rc-1040, rc-1048, rc-1062 to rc-1077, rc-1079 to rc-1082, rc-1085,
+rc-1088 to rc-1092, rc-1099, rc-1101 to rc-1104); the Earth ceilings' 1e15
+and 1e12 rows called sentinels (rc-824, rc-929), chromium's cap called ore,
+not metal (rc-892), iron's pig-iron cap a substitution scenario (rc-941);
+the trace metals' saleable products (rc-1055 to rc-1059), the titanium,
+chromite and magnetite routes (rc-1060, rc-1086, rc-1093), graphite (rc-1087);
+the taenite/kamacite ratios beside Gilmour & Herd (rc-433), Xe kamacite's
+Ni (rc-1045), the 500 t LEO row (rc-381); and in `cargo.py` the recovery
+scalar (rc-971) and the PGM-enrichment scope (rc-994), neither moving a
+float. CITATIONS.md lists the comparators, and records that the
+`metals-2026-10-07` snapshot's source and date are inherited labels
+(rc-702, open).
+
+In the re-recorded `tests/data/prices-2026-10-07/` fixtures:
+`annual_market_kg` for ammonia at Earth surface; carbonates'
+`ref_price_date` and `ref_price_source`; `notes` for carbon, carbonates,
+organics and plagioclase; and the stamp. No price moves.
+
 ### 1.24.0 - 2026-12-03
 
 **Six reference prices and six world-production ceilings move to USGS
@@ -292,8 +330,10 @@ code.
 
 ### 0.10.0 - 2026-12-03
 
-Data contracts **1.23.1** and **1.24.0**, above; 0.9.1 was never tagged and
-is folded in here. 1.24.0 moves six reference prices and six
+Data contracts **1.23.1**, **1.24.0** and **1.25.0**, above; 0.9.1 was
+never tagged and is folded in here. 1.25.0 converts the ammonia ceiling to
+NH3 mass and labels the in-space allocations and Earth product routes as
+scenarios beside their comparators. 1.24.0 moves six reference prices and six
 world-production ceilings to USGS MCS 2026's 2025e figures, with the
 fixtures re-recorded; `_MCS_2026_DATE` dates those price rows. 1.23.1 moved
 no number: notes, `ref_price_source` labels, comments and CITATIONS.md from
