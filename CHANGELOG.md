@@ -196,6 +196,17 @@ code.
 
 ## Package releases
 
+### 0.9.2 - 2026-12-21
+
+Pin only, on the `v0.9.x` branch: spacecost `v0.23.0` to `v0.24.0`. That
+release gives xenon the tank Dawn flew, which no price here reads, so the data
+contract stays **1.23.0**, every fixture reproduces unchanged, and
+`prices-2026-12-02b` is still this package's price release. It exists because
+the dependency names an exact tag: a consumer pinning spacecost `v0.24.0`
+beside spacevalue `v0.9.0` could not be installed in one resolve. Cut from
+`v0.9.0` and not from `main`, whose 0.10.0 moves prices. There is no 0.9.1:
+two commits on `main` carry that number in their titles and were never tagged.
+
 ### 0.9.0 - 2026-12-03
 
 Data contract **1.23.0**, above: spacecost is pinned at `v0.23.0`, was
