@@ -502,9 +502,9 @@ DELIVERY_DESTINATIONS: Dict[str, dict] = _build_destination_table()
 #
 # The surface cases are punishing, and correctly so: hauling material back UP
 # out of a gravity well you just landed in is close to the worst thing you can
-# do with it.  Mars in particular ends up costing more to ship home than any
-# commodity in this catalog is worth, which is the honest answer; you do not
-# mine asteroids to deliver platinum to Mars and then fly it back.
+# do with it.  Mars in particular costs more to ship home from than platinum
+# is worth (gold, rhodium and iridium still clear it), the honest answer: you
+# do not mine asteroids to deliver platinum to Mars and then fly it back.
 downleg_cost_usd_per_kg = spacecost.downleg_cost_usd_per_kg
 
 
@@ -917,8 +917,8 @@ IN_SPACE_UTILITY_BY_DESTINATION: Dict[str, Dict[str, float]] = {
         "merrillite":       0.02, "chlorapatite": 0.02,
         "perovskite":       0.02, "hibonite":     0.02,
         # Precious metals stay at the base 0.00 and route down; see the
-        # rejected-change note above.  At Mars that means zero: the $96,394/kg
-        # downleg exceeds every terrestrial price in the catalog.
+        # rejected-change note above.  At Mars that is zero for the ones worth
+        # less than the downleg (platinum), not for gold, rhodium or iridium.
     },
 }
 
@@ -1159,8 +1159,8 @@ IN_SPACE_ANNUAL_DEMAND_KG: Dict[str, float] = {
     # propellant each.  v1.13.0 recounts them: 613 active payloads in the
     # operational band (McDowell, GCAT "Space Activities in 2025", Table 22,
     # Jan 2026) where 1.9.0 had ~550, at the 72.7 kg/yr per satellite that
-    # 40,000 / 550 implied.  That makes it the smallest in-space market in the
-    # table and the one most likely to saturate, which is the point of having
+    # 40,000 / 550 implied.  That makes it the smallest market of any orbit in
+    # the table (Mars' surface is smaller), which is the point of having
     # it: `earth_surface` is the destination where saturation is numerically
     # inert and 100% of rows run to the fleet ceiling, and nothing anchored
     # the other end.  The count depends on catalog and rule, and 613 is kept
