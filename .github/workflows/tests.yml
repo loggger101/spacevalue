@@ -32,7 +32,7 @@ jobs:
       - name: The snapshots match SHA256SUMS
         run: python -m spacevalue quotes check
 
-  # rust/: the knapsack's Rust copy, which economicspace's es_core links.  A
+  # rust/: the knapsack's Rust copy, which spacemission's es_core links.  A
   # knapsack change made only in cargo.py fails here, not on whichever machine
   # happens to have the binding built.  The planted build (one ulp in every
   # take) must fail all six Rust tests, or the tests could not see a defect;

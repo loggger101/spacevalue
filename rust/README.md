@@ -13,13 +13,13 @@ Two crates:
 
 | crate | is | used by |
 |---|---|---|
-| `cargo_core` | `optimal_payload_mix`, `_hold_refining` and `_capped_sale_value`, ported operation for operation from `cargo.py`; plain Rust, no Python | `cargo_py` here, and economicspace's `es_core`, which links it directly |
+| `cargo_core` | `optimal_payload_mix`, `_hold_refining` and `_capped_sale_value`, ported operation for operation from `cargo.py`; plain Rust, no Python | `cargo_py` here, and spacemission's `es_core`, which links it directly |
 | `cargo_py` | an optional PyO3 module, `spacevalue_cargo_rs`, with the same three names and signatures | `tests/test_cargo_rust.py` |
 
-The point of keeping the port here rather than in economicspace: the copy
+The point of keeping the port here rather than in spacemission: the copy
 lives next to the code it copies and is tested against it by the same suite,
 so a change to the knapsack that is not made in both places fails here,
-before a release, not later in economicspace.
+before a release, not later in spacemission.
 
 ## The contract
 
@@ -61,7 +61,7 @@ correctness checks, which the committed tests reproduce.
 
 Called from Python, the binding is worth little: the boundary costs about as
 much as the walk. The gain is in `es_core`, where the sizing loop calls
-`cargo_core` with no boundary at all (economicspace's
+`cargo_core` with no boundary at all (spacemission's
 `rust/es_core/README.md` has those numbers).
 
 ## Build and test
@@ -87,9 +87,9 @@ cannot pass by not running. The planted build, which must fail all six:
 - (Done in 0.7.1.) CI: the `rust` job in `tests.yml` builds the binding on
   the three hosts and runs `test_cargo_rust.py` with
   `SPACEVALUE_REQUIRE_RUST=1`, after the planted copy has failed all six.
-- Decide how economicspace's `es_core` pins `cargo_core`: a git dependency at
-  the same tag as the spacevalue pin, held together by a check, as check 7
-  holds the Python pins.
+- (Done.) spacemission's `es_core` takes `cargo_core` as a git dependency at
+  the tag it pins spacevalue to, and its `check_docs.py` holds every copy of
+  that tag together.
 - Decide whether `spacevalue.cargo` should ever dispatch to the binding
   itself. The per-call numbers above say probably not.
 - A change to the knapsack is then a change to both copies, and the golden

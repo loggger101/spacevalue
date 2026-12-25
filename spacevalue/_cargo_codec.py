@@ -9,7 +9,7 @@ a blob table once and are referenced, and a blob decodes to ONE object per
 replay, because the module memoises on the mineral table's identity.
 
 Not part of the pricing.  It ships in the package so the two ends of one
-fixture share one codec: economicspace's `campaign/cargo_golden.py` records
+fixture share one codec: spacemission's `checks/cargo_golden.py` records
 calls with `Encoder` inside a Stage 4 run, and `tests/test_cargo_golden.py`
 replays them here with `Decoder`.  Nothing in `cargo` imports it.
 """

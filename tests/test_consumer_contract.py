@@ -1,22 +1,25 @@
 # -*- coding: utf-8 -*-
-"""The names economicspace reads, declared here so removing one is loud.
+"""The names other repositories read, declared here so removing one is loud.
 
 economicspace pins a TAG of this package and installs its price releases as
 its Stage 2.  Its `modules/mineral_value.py` re-exports the names below, and
 the rest of that repository reads them as `master.<name>`: the destination
-list feeds its command line and dashboard, its verify.py check 6 recomputes
-every installed row through the judgement tables, and its worked calculation
-re-derives a delivered price from the delivery names.  A name dropped between
-releases is found only when somebody installs the new tag and an import fails.
+list feeds its command line and dashboard, and its `verify_stage2.py`
+recomputes every installed row through the judgement tables.  Two repositories
+split out of it read this package directly: spacemission, which is its Stage 4,
+and spacesheet, which re-derives a price from the constants below.  A name
+dropped between releases is found only when somebody installs the new tag and
+an import fails.
 
 A failure here does not mean the name must come back.  It means the change is
 BREAKING for that consumer: a minor-version bump while this is 0.x, a line in
-CHANGELOG.md, and the matching edit to economicspace's Stage 2 adapter.
+CHANGELOG.md, and the matching edit to whichever of them reads it.
 
-The list is typed, not derived: reading it out of economicspace would need
-that repository checked out, which CI does not have, and a check that skips
-on every run is no check.  Refresh it by grepping economicspace's
-`modules/mineral_value.py` for `spacevalue.` and `_sv.`.
+The lists are typed, not derived: reading them out of the consumers would need
+those repositories checked out, which CI does not have, and a check that skips
+on every run is no check.  Refresh them by grepping economicspace's
+`modules/mineral_value.py` for `spacevalue.` and `_sv.`, and the other two for
+`spacevalue`.
 """
 
 import spacevalue
@@ -28,19 +31,29 @@ CONSUMER_SURFACE = (
     "DELIVERY_DESTINATIONS", "MINERAL_REFERENCE", "ANNUAL_WORLD_PRODUCTION_KG",
     "annual_market_kg", "in_space_utility", "validate",
     "table_filename", "ASSET_MANIFEST",
+    # Its tests of `verify_stage2.py` build a table to hold it to.
+    "QUOTES_DIR", "build_mineral_value_catalog",
 )
 
-# Private names of `spacevalue.catalog` the adapter re-exports.  A private
-# name a consumer reaches is a contract all the same, and this is where it is
-# written down.
+# Names of `spacevalue.catalog` reached there.  A private name a consumer
+# reaches is a contract all the same, and this is where it is written down.
 CATALOG_SURFACE = (
+    # economicspace's adapter re-exports these.
     "_COMMODITY_CLASS", "_UNLIMITED_MARKET_KG",
     "_DELIVERY_LEGS", "_LEO_USD_PER_KG", "delivered_cost_usd_per_kg",
+    # spacemission's `check_docs.py` derives MODEL.md's price table with these.
+    "downleg_cost_usd_per_kg", "in_space_price_usd_per_kg",
+    "load_metal_snapshot", "metal_prices_from_quotes",
+    # spacesheet's worksheet works a price out from these and cites each.
+    "IN_SPACE_ANNUAL_DEMAND_KG", "IN_SPACE_PROCESSING_KWH_PER_KG",
+    "_DEMAND_SHARE_BY_CLASS", "_INSPACE_PLANT_LIFE_YR",
+    "_INSPACE_PLANT_THROUGHPUT_KG_YR", "_INSPACE_PLANT_USD_PER_KG",
+    "_INSPACE_POWER_USD_PER_W",
 )
 
-# What economicspace's Stage 4 (`modules/calc.py`) imports from
-# `spacevalue.cargo`: the twenty its own code calls, then five it imports only
-# so `master.<name>` reaches them for its worked calculation and verify.py.
+# What spacemission's `calc.py` imports from `spacevalue.cargo`: the twenty its
+# own code calls, then five it imports only so spacesheet and economicspace's
+# `master.<name>` reach them.
 # Refresh it from calc's `from spacevalue.cargo import (...)` block.
 CARGO_SURFACE = (
     "market_table", "_PHASES_COL", "_DETAILED_COL", "_parse_phases",
@@ -74,19 +87,19 @@ def test_the_top_level_contract_is_public():
 
 def test_every_catalog_name_still_exists():
     missing = [n for n in CATALOG_SURFACE if not hasattr(catalog, n)]
-    assert not missing, ("economicspace reaches these and spacevalue.catalog "
+    assert not missing, ("a consumer reaches these and spacevalue.catalog "
                          "no longer has them: " + ", ".join(missing))
 
 
 def test_the_recorder_codec_still_exists():
-    """economicspace's `campaign/cargo_golden.py` records with these."""
+    """spacemission's `checks/cargo_golden.py` records with these."""
     from spacevalue import _cargo_codec
     assert hasattr(_cargo_codec, "Encoder") and hasattr(_cargo_codec, "Decoder")
 
 
 def test_every_cargo_name_still_exists():
     missing = [n for n in CARGO_SURFACE if not hasattr(cargo, n)]
-    assert not missing, ("economicspace's Stage 4 imports these and "
+    assert not missing, ("spacemission imports these and "
                          "spacevalue.cargo no longer has them: "
                          + ", ".join(missing))
 

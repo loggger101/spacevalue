@@ -9,12 +9,12 @@ This is economicspace's cargo valuation.  It was Stage 4 (`modules/calc.py`,
 calc 1.32.0) until spacevalue 0.2.0, and it moved VERBATIM: every line below
 the imports is calc's, comments included, so "this module", "Module 1/3" and
 version numbers such as v1.21.0 are calc's words and calc's stamps (economicspace
-`versions.md`, "Stage 4 changelog").  economicspace imports these names and
-flies the payload they choose.
+`versions.md` at its tag `notes-v1.105.0`).  calc is spacemission's since
+2026-12-24; it imports these names and flies the payload they choose.
 
 Rules that follow from that:
 
-- **A change here that moves one float moves economicspace's numbers.**  That
+- **A change here that moves one float moves spacemission's numbers.**  That
   repository argues every release from bit-identical output, so such a change
   is a calc release there, and `tests/test_cargo_golden.py` replays recorded
   calls from a real run and fails on the last bit.  Re-associating an

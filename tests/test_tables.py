@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The judgement tables still produce the numbers a table carries.
 
-This is economicspace's verify.py check 6, moved with the code it checks, and
+This is economicspace's `verify_stage2.py`, moved with the code it checks, and
 run over all eight destinations instead of whichever one was on disk.  Two
 halves:
 

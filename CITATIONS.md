@@ -176,8 +176,8 @@ engineering allowances; none has the same feed and product boundary.
   Hurlbut, C. S., *Manual of Mineralogy*, with Mindat.org and Webmineral.com.
   Bulk physical constants; they do not change between builds. The phase
   densities General_Research checked, and what each source supports
-  (General_Research rc-855, rc-856; economicspace's
-  `campaign/stage2/PROVENANCE.md` carries the same mapping):
+  (General_Research rc-855, rc-856; spacesheet's
+  `frozen/stage2/PROVENANCE.md` carries the same mapping):
   - Mineral Data Publishing, *Handbook of Mineralogy* (2001-2005), sheets for
     kamacite, cohenite, schreibersite, troilite, graphite and labradorite,
     <https://handbookofmineralogy.org/>: nickel-iron 7.90 is kamacite's

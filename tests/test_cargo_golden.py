@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""economicspace's numbers, held at the seam they cross into this package.
+"""spacemission's numbers, held at the seam they cross into this package.
 
-`spacevalue.cargo` decides what an asteroid's hold is worth, and economicspace
+`spacevalue.cargo` decides what an asteroid's hold is worth, and spacemission
 argues every release from bit-identical output.  So a change here that moves
 one float is a change to its results, whether or not anything here looks
 different.  The fixture is a seeded sample of real calls across the seam,
@@ -12,10 +12,10 @@ the deducted refinery, and the surplus wall.  Each call keeps its arguments
 before and after (the knapsack spends the `caps` dict it is given) and its
 result, every float as `repr`, so the replay compares the last bit.
 
-A failure means a number economicspace publishes moved.  That may be right,
+A failure means a number spacemission computes moved.  That may be right,
 but it is a calc release there, not a tidy-up here: say so in CHANGELOG.md,
 and re-record the fixture only together with that release, never to make
-this test pass.  The recorder is economicspace's `campaign/cargo_golden.py`
+this test pass.  The recorder is spacemission's `checks/cargo_golden.py`
 (`record DIR --fixtures FILE`), run on a clean tree at the release that
 changed the numbers; the directory name says which calc it was.
 """
