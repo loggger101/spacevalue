@@ -3,7 +3,7 @@
 spacevalue prices asteroid material at eight destinations. `spacevalue/catalog.py`
 is the model (reference table, destinations, utility, demand, the build),
 `release.py` the published releases and their gate, `cli.py` the command line,
-`cargo.py` economicspace's cargo valuation (what a hold is worth), and
+`cargo.py` the cargo valuation spacemission flies (what a hold is worth), and
 `spacevalue/quotes/` the recorded metal quotes. Rules:
 
 - **Changing any number a build produces moves the data contract**
@@ -38,8 +38,8 @@ is the model (reference table, destinations, utility, demand, the build),
   (Windows gives a redirected stdout cp1252). `tests/test_rules.py` holds both.
 - **No network by default.** `use_yfinance` is off; a release is built only
   from a recorded snapshot. `metals.dev` is never consulted in a recorded build.
-- **`cargo.py` is economicspace's numbers.** It moved verbatim from calc
-  1.32.0, and economicspace argues releases from bit-identical output, so a
+- **`cargo.py` is spacemission's numbers.** It moved verbatim from calc
+  1.32.0, and spacemission argues releases from bit-identical output, so a
   change that moves one float (re-associating an expression counts) is a calc
   release there. `tests/test_cargo_golden.py` replays recorded calls for the
   last bit; re-record it only with such a release, never to pass. Its comments
@@ -57,9 +57,12 @@ is the model (reference table, destinations, utility, demand, the build),
   spacecost: a Stage 4 worker imports it at spawn. Every package name
   resolves lazily (`_LAZY` in `__init__.py`, held to `__all__`); never add an
   eager import there (`tests/test_rules.py`).
-- **economicspace reads names from here** (`tests/test_consumer_contract.py`).
-  Removing one is a breaking change: bump the minor version, note it, and edit
-  economicspace's `modules/mineral_value.py` in the same breath.
+- **Three repositories read names from here**
+  (`tests/test_consumer_contract.py`): economicspace's
+  `modules/mineral_value.py`, spacemission (`cargo`, and what its document
+  checks price with) and spacesheet's worksheet. Removing one is a breaking
+  change: bump the minor version, note it, and edit its reader in the same
+  breath.
 - **spacecost is pinned by tag** in `pyproject.toml`. A spacecost release that
   moves a delivery price moves every in-space price here: re-run the suite at
   the new pin before repinning, and expect the fixtures to move.

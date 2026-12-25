@@ -143,9 +143,10 @@ so much, the ceiling clips each commodity, and what is left over sells at a
 discount or not at all.
 
 This was economicspace's Stage 4 cargo valuation until 0.2.0, and it moved
-without changing a bit: its results are economicspace's results, and
-`tests/test_cargo_golden.py` replays real calls recorded there to keep it that
-way.
+without changing a bit. That stage is
+[spacemission](https://github.com/loggger101/spacemission) now, its results rest
+on these, and `tests/test_cargo_golden.py` replays real calls recorded there to
+keep it that way.
 
 ## Prices come from recorded quotes
 
@@ -256,7 +257,7 @@ spacevalue/
                     and the build
     release.py      a release: every destination, the manifest, the gate
     cargo.py        what a hold is worth: phases, refinery, market ceilings,
-                    the payload knapsack (economicspace's Stage 4 reads it)
+                    the payload knapsack (spacemission reads it)
     cli.py          `spacevalue`
     quotes/         the metal snapshots and SHA256SUMS, shipped in the wheel
 tests/
