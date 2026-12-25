@@ -41,7 +41,7 @@ from the release:
 import pandas as pd
 
 url = ("https://github.com/loggger101/spacevalue/releases/download/"
-       "prices-2026-12-02b/mineral_value_catalog.cislunar.csv")
+       "prices-2026-12-02c/mineral_value_catalog.cislunar.csv")
 table = pd.read_csv(url)
 ```
 
