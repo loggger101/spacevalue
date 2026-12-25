@@ -328,7 +328,36 @@ code.
 
 ## Package releases
 
-### 0.10.0 - 2026-12-25
+### 0.10.1 - 2026-12-25
+
+0.10.0 on the spacecost everything else here is pinned to, and the package the
+price release `prices-2026-12-02c` is built from. The contract stays **1.25.0**
+and every fixture reproduces unchanged.
+
+- spacecost `v0.23.0` to `v0.24.0`, as 0.9.2 below did on its branch: xenon's
+  tank, which no price here reads. 0.10.0 names `v0.23.0` exactly, so it cannot
+  be installed beside a consumer that pins `v0.24.0`.
+- `prices-2026-12-02c` is priced from the same `metals-2026-12-02` closes as
+  `prices-2026-12-02b`, so what differs between the two is the contracts from
+  1.23.1 to 1.25.0. In space no price moves by more than 0.16% (sulfur at LEO).
+  All eight tables are the same bytes built on pandas 3.0.5 and on 3.1.2.
+- `cargo.py` is 0.9.2's but for comments, and the Rust beside it is the same.
+- The consumer contract lists what spacemission and spacesheet read since they
+  left economicspace, and the comments that named its files name theirs.
+- samebytes v0.6.0 in the test extra and in CI's `hooks` job.
+
+### 0.9.2 - 2026-12-21
+
+Pin only, on the `v0.9.x` branch: spacecost `v0.23.0` to `v0.24.0`. That
+release gives xenon the tank Dawn flew, which no price here reads, so the data
+contract stays **1.23.0**, every fixture reproduces unchanged, and
+`prices-2026-12-02b` is still this package's price release. It exists because
+the dependency names an exact tag: a consumer pinning spacecost `v0.24.0`
+beside spacevalue `v0.9.0` could not be installed in one resolve. Cut from
+`v0.9.0` and not from `main`, whose 0.10.0 moves prices. There is no 0.9.1:
+two commits on `main` carry that number in their titles and were never tagged.
+
+### 0.10.0 - 2026-12-03
 
 Data contracts **1.23.1**, **1.24.0** and **1.25.0**, above; 0.9.1 was
 never tagged and is folded in here. 1.25.0 converts the ammonia ceiling to
@@ -342,33 +371,10 @@ import to name only priced rows, and `tests/test_tables.py` checks each
 labelled row carries its own. CITATIONS.md adds the comparators' full
 references and records what Johnson Matthey's FAQ says of its base prices
 (sponge form, four settings a weekday, reuse by written consent; rc-672,
-still open). The release to pin is
-`prices-2026-12-02c`: the same `metals-2026-12-02` closes as
-`prices-2026-12-02b`, so what differs between the two is these contracts.
-
-Since the three contracts were written, on 2026-12-03, and released with them:
-
-- spacecost `v0.23.0` to `v0.24.0`, as 0.9.2 below did on its branch: xenon's
-  tank, which no price here reads. The contract stays **1.25.0** and every
-  fixture reproduces unchanged.
-- The consumer contract lists what spacemission and spacesheet read since they
-  left economicspace, and the comments that named its files name theirs.
-
-`cargo.py` changed in comments only since 0.9.0, and the Rust beside it not at
-all, so a consumer that flies a cargo sees the tables' numbers move and no
-others. In space they move by at most 0.16% (sulfur at LEO). All eight tables
-are the same bytes built on pandas 3.0.5 and on 3.1.2.
-
-### 0.9.2 - 2026-12-21
-
-Pin only, on the `v0.9.x` branch: spacecost `v0.23.0` to `v0.24.0`. That
-release gives xenon the tank Dawn flew, which no price here reads, so the data
-contract stays **1.23.0**, every fixture reproduces unchanged, and
-`prices-2026-12-02b` is still this package's price release. It exists because
-the dependency names an exact tag: a consumer pinning spacecost `v0.24.0`
-beside spacevalue `v0.9.0` could not be installed in one resolve. Cut from
-`v0.9.0` and not from `main`, whose 0.10.0 moves prices. There is no 0.9.1:
-two commits on `main` carry that number in their titles and were never tagged.
+still open). The README pins `v0.10.0` and its download example names
+`prices-2026-12-02b`, the latest published release (contract 1.23.0);
+economicspace sees these numbers once a `prices-*` release is built from
+this tag.
 
 ### 0.9.0 - 2026-12-03
 
