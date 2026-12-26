@@ -36,23 +36,28 @@ classifiers = [
     "Topic :: Office/Business :: Financial",
 ]
 
-# spacecost supplies the delivery chains, the launch price and the quote
-# snapshot code.  It is not on PyPI, so it is pinned to a TAGGED git ref.
+# AND spacecost, which supplies the delivery chains, the launch price and the
+# quote snapshot code, and which pip has to be GIVEN: it is not on PyPI, where
+# a bare name here would install whatever somebody put under it.  An exact ref
+# here would refuse every other release of it, also one that costs the same, so
+# the `freight` extra names the one this was tested with and
+# `catalog._FREIGHT_USD_PER_KG` decides which others will do.
 dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
-    "spacecost @ git+https://github.com/loggger101/spacecost@v0.24.0",
+    "requests>=2.0",
 ]
 
 [project.optional-dependencies]
-# Live quotes only: yfinance for the COMEX closes, requests for metals.dev.
-# A build from a recorded snapshot needs neither.
-live = ["yfinance>=0.2", "requests>=2.0"]
+freight = ["spacecost @ git+https://github.com/loggger101/spacecost@v0.24.0"]
+# Live quotes only: yfinance for the COMEX closes.  A build from a recorded
+# snapshot does not need it.
+live = ["yfinance>=0.2"]
 # samebytes is the house-rule checks tests/test_rules.py calls (docs and
 # source, the config's help and the git pins among them); test-only, so the
 # package itself still depends on nothing new.  CI's hooks job pins it again;
 # tests/test_rules.py holds the two together.
-test = ["pytest>=7.0", "samebytes @ git+https://github.com/loggger101/samebytes@v0.6.0"]
+test = ["spacevalue[freight]", "pytest>=7.0", "samebytes @ git+https://github.com/loggger101/samebytes@v0.6.0"]
 
 [project.urls]
 Repository = "https://github.com/loggger101/spacevalue"

@@ -328,6 +328,37 @@ code.
 
 ## Package releases
 
+### 0.11.0 - 2026-12-25
+
+The contract stays **1.25.0** and every fixture reproduces unchanged:
+`prices-2026-12-02c` is still the price release.
+
+**A published release installs from here.** `install_release`, or `spacevalue
+install <tag> <destination> -o <folder>`, downloads it, holds every byte to the
+manifest and puts one table where a run reads it; until then nothing it replaces
+is touched. This was economicspace's Stage 2, and it leaves the same nine files
+and the same record behind, byte for byte. New here: a manifest that names a file
+outside the release's own folder is refused.
+
+**spacecost is held by what a delivery costs, not by its version.** Three
+releases (0.8.7, 0.9.2, 0.10.1) existed only to name a newer spacecost that
+moved no price here. `catalog._FREIGHT_USD_PER_KG` has the costs these prices are
+written at, and a spacecost that gives others is refused at import. It is an
+extra now, `spacevalue[freight]`: a plain requirement would look on PyPI, where it
+is not.
+
+**Why a kilogram is worth what it is** is [PRICING.md](PRICING.md), from
+spacemission's MODEL.md. `tests/test_docs.py` derives every number in it.
+
+**Breaking:**
+
+- `spacevalue.cargo`, its Rust (`spacevalue_cargo_rs`) and its tests are gone.
+  They are in spacemission 0.2.0, and compute what they did.
+- `pip install spacevalue` without `[freight]` brings no spacecost.
+- The `live` extra no longer names requests, which the package needs itself.
+- `import spacevalue` loads the catalog again: loading it on first use was for
+  the runs that wanted `cargo` alone.
+
 ### 0.10.1 - 2026-12-25
 
 0.10.0 on the spacecost everything else here is pinned to, and the package the

@@ -480,14 +480,14 @@ Cited in code comments beside a value they explain; none reaches a value.
 ## Buyer and product comparators
 
 Beside the in-space allocations and utility factors, the Earth product rows
-and the cargo recovery scalar (data contract 1.25.0; General_Research
+and the recovery scalar spacemission's `cargo.py` takes (data contract 1.25.0; General_Research
 rc-381, rc-433, rc-824, rc-892, rc-902, rc-929, rc-930, rc-941, rc-971,
 rc-977, rc-980, rc-994, rc-1010, rc-1015, rc-1024, rc-1027 to rc-1040,
 rc-1045, rc-1048, rc-1055 to rc-1060, rc-1062 to rc-1077, rc-1079 to
 rc-1082, rc-1085 to rc-1093, rc-1099, rc-1101 to rc-1104). Each is a use,
 a product specification, a design study or a single offer; none is a
 purchase of asteroid material or calibrates a value, and the comments in
-`spacevalue/catalog.py` and `spacevalue/cargo.py` say what each shows.
+`spacevalue/catalog.py` and in that file say what each shows.
 Titles are as the General_Research registry records them.
 
 - **The sources**:

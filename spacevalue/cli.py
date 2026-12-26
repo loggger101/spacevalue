@@ -9,11 +9,13 @@
     spacevalue release --quotes metals-2026-10-07 -o dist/
                                         every destination, plus manifest.json
     spacevalue check-release dist/      the gate a release must pass
+    spacevalue install prices-2026-12-02c cislunar -o out/
+                                        a published release's table, checked
     spacevalue quotes list              the recorded metal snapshots
     spacevalue quotes check             hold each one to SHA256SUMS
     spacevalue quotes record            record the last finished closes
 
-`build`, `release` and `quotes record` are the only commands that write.
+`build`, `release`, `install` and `quotes record` are the only ones that write.
 Printed text is ASCII, because Windows gives a redirected stdout cp1252 and
 one non-ASCII character there kills the run.
 """
@@ -29,6 +31,7 @@ from spacecost import set_verbose
 
 from . import __version__
 from . import catalog as _catalog
+from . import install as _install
 from .release import _sha256, _source_state, build_release, check_release
 
 _PREVIEW = ["name", "kind", "price_usd_per_kg", "price_basis", "value_route",
@@ -130,6 +133,12 @@ def _parser() -> argparse.ArgumentParser:
     k = sub.add_parser("check-release", help="the gate a release must pass")
     k.add_argument("directory")
 
+    i = sub.add_parser("install", help="a published release's table for one "
+                                       "destination, every byte checked")
+    i.add_argument("tag", help="e.g. prices-2026-12-02c")
+    i.add_argument("destination", choices=dests)
+    i.add_argument("-o", "--output-dir", required=True)
+
     q = sub.add_parser("quotes", help="the recorded metal-quote snapshots")
     qa = q.add_subparsers(dest="action", required=True)
     qa.add_parser("list", help="name every snapshot, oldest first")
@@ -196,6 +205,18 @@ def main(argv=None) -> int:
             print("OK  %s passes" % args.directory)
         return 1 if bad else 0
 
+    if args.command == "install":
+        set_verbose(True)
+        try:
+            said = _install.install_release(args.tag, args.destination, args.output_dir)
+        except _install.ReleaseError as why:
+            print("FAIL  %s.  Nothing was installed." % why)
+            return 1
+        print("OK  %s for %s, %d rows, data contract %s, in %s"
+              % (said["release_tag"], said["destination"], said["rows"],
+                 said["pipeline_version"], args.output_dir))
+        return 0
+
     if args.command == "quotes":
         if args.action == "list":
             for name in _quotes.list_snapshots(_catalog.QUOTES_DIR):
@@ -218,7 +239,7 @@ def main(argv=None) -> int:
         if not _source_state()[0]:
             print("FAIL  quotes record writes into %s, which is not a git "
                   "checkout of spacevalue.  Run it from a clone (pip install "
-                  "-e .) and commit the new file." % _catalog.QUOTES_DIR,
+                  "-e .[freight]) and commit the new file." % _catalog.QUOTES_DIR,
                   file=sys.stderr)
             return 1
         set_verbose(True)
