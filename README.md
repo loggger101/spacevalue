@@ -80,7 +80,8 @@ cheapest LEO price a buyer can book, and adds the stages the chain throws away.
 The two surface figures are lower bounds. They price industrial-scale
 transport with no development cost and no cadence limit. Real lunar delivery
 today costs far more: a commercial lander charges on the order of $1M/kg.
-`tests/test_docs.py` holds this table to the code.
+`tests/test_docs.py` holds this table to the code. The burns one by one, and why
+each place is priced as it is, are in [PRICING.md](PRICING.md).
 
 ## How a price is made
 
@@ -101,6 +102,9 @@ import budget, split across commodity classes.
 A mineral is priced through what it yields when refined: nickel-iron through
 its iron, nickel, cobalt, platinum-group and trace metals, troilite through
 its iron and sulfur. The yields are in `yields_json` on every row.
+
+[PRICING.md](PRICING.md) shows what this gives for eight commodities at every
+destination, and explains the results that look wrong and are not.
 
 ## What a row holds
 

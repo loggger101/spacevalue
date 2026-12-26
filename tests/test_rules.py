@@ -89,7 +89,7 @@ def test_the_readme_names_the_current_contract():
 
 def test_internal_anchors_resolve():
     """Every `](#anchor)` and relative link in the README names something that exists."""
-    bad, n = docs.links(ROOT, ["README.md"])
+    bad, n = docs.links(ROOT, ["README.md", "PRICING.md"])
     assert bad == [] and n > 0
 
 

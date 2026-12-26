@@ -4,7 +4,9 @@ spacevalue prices asteroid material at eight destinations. `spacevalue/catalog.p
 is the model (reference table, destinations, utility, demand, the build),
 `release.py` the published releases and their gate, `cli.py` the command line,
 `cargo.py` the cargo valuation spacemission flies (what a hold is worth), and
-`spacevalue/quotes/` the recorded metal quotes. Rules:
+`spacevalue/quotes/` the recorded metal quotes. [PRICING.md](PRICING.md) says why
+each destination is priced as it is; `tests/test_docs.py` derives every number in
+it, at the quotes it names. Rules:
 
 - **Changing any number a build produces moves the data contract**
   (`MineralValueConfig.pipeline_version`), with a CHANGELOG entry under "Data
