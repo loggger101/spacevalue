@@ -31,6 +31,8 @@ CONSUMER_SURFACE = (
     "DELIVERY_DESTINATIONS", "MINERAL_REFERENCE", "ANNUAL_WORLD_PRODUCTION_KG",
     "annual_market_kg", "in_space_utility", "validate",
     "table_filename", "ASSET_MANIFEST",
+    # Its Stage 2 installs a release with these.
+    "install_release", "installed_release", "ReleaseError",
     # Its tests of `verify_stage2.py` build a table to hold it to.
     "QUOTES_DIR", "build_mineral_value_catalog",
 )

@@ -50,6 +50,8 @@ _LAZY = {name: "catalog" for name in (
     "validate", "value_for_destination", "value_per_kg")}
 _LAZY.update({name: "release" for name in (
     "ASSET_MANIFEST", "build_release", "check_release", "table_filename")})
+_LAZY.update({name: "install" for name in (
+    "ReleaseError", "install_release", "installed_release")})
 
 
 def __getattr__(name):
@@ -85,4 +87,5 @@ __all__ = [
     "value_for_destination",
     "lookup_mineral", "value_per_kg", "mineral_to_element_value",
     "build_release", "check_release", "table_filename", "ASSET_MANIFEST",
+    "install_release", "installed_release", "ReleaseError",
 ]

@@ -29,7 +29,7 @@ def test_import_is_silent():
     directory, which must stay empty: importing creates nothing.
     """
     probe = ("import spacevalue, spacevalue.cargo, spacevalue.catalog, "
-             "spacevalue.release; spacevalue.DATA_VERSION")
+             "spacevalue.release, spacevalue.install; spacevalue.DATA_VERSION")
     assert source.quiet_import(ROOT, probe) == ([], 1)
 
 
