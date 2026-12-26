@@ -86,6 +86,25 @@ def test_a_labelled_reference_row_carries_its_own_source(tables, dest):
     assert not set(others) & labels
 
 
+def test_what_is_flown_home_is_a_market_of_its_own(tables):
+    """`market_id` pools the rows of a class only where a depot buys the class."""
+    here = tables["cislunar"]
+    home = here[here["value_route"] == "shipped to Earth"]
+    assert len(home) and (home["market_id"] == home["name"]).all()
+    sold = here[here["value_route"] != "shipped to Earth"].set_index("name")
+    assert sold.loc["olivine", "market_id"] == sold.loc["pyroxene", "market_id"]
+    assert sold.loc["olivine", "annual_market_kg"] == sold.loc["pyroxene", "annual_market_kg"]
+    assert sold.loc["olivine", "market_id"] != sold.loc["iron", "market_id"]
+    earth = tables["earth_surface"]
+    assert (earth["market_id"] == earth["name"]).all()
+
+
+def test_two_ceilings_that_match_are_not_one_market():
+    for metal in ("copper", "iron"):
+        assert catalog.market_id(metal, "cislunar", "shipped to Earth") == metal
+        assert catalog.market_id(metal, "earth_surface") == metal
+
+
 def test_every_in_space_destination_has_a_demand_row():
     in_space = [d for d, legs in catalog._DELIVERY_LEGS.items() if legs is not None]
     assert sorted(set(in_space) - set(catalog.IN_SPACE_ANNUAL_DEMAND_KG)) == []

@@ -2,9 +2,9 @@
 
 spacevalue prices asteroid material at eight destinations. `spacevalue/catalog.py`
 is the model (reference table, destinations, utility, demand, the build),
-`release.py` the published releases and their gate, `cli.py` the command line,
-`cargo.py` the cargo valuation spacemission flies (what a hold is worth), and
-`spacevalue/quotes/` the recorded metal quotes. [PRICING.md](PRICING.md) says why
+`release.py` the published releases and their gate, `install.py` what puts one on
+a disk, `cli.py` the command line, and `spacevalue/quotes/` the recorded metal
+quotes. [PRICING.md](PRICING.md) says why
 each destination is priced as it is; `tests/test_docs.py` derives every number in
 it, at the quotes it names. Rules:
 
@@ -40,34 +40,21 @@ it, at the quotes it names. Rules:
   (Windows gives a redirected stdout cp1252). `tests/test_rules.py` holds both.
 - **No network by default.** `use_yfinance` is off; a release is built only
   from a recorded snapshot. `metals.dev` is never consulted in a recorded build.
-- **`cargo.py` is spacemission's numbers.** It moved verbatim from calc
-  1.32.0, and spacemission argues releases from bit-identical output, so a
-  change that moves one float (re-associating an expression counts) is a calc
-  release there. `tests/test_cargo_golden.py` replays recorded calls for the
-  last bit; re-record it only with such a release, never to pass. Its comments
-  are calc's (versions like v1.21.0 are calc stamps).
-- **Cargo rules not to "fix":** the payload mix is a fractional knapsack
-  (`optimal_payload_mix`, greedy by $/kg, provably optimal); a mineral is
-  worth the better of its price and its yields (`_phase_value`), in the phase
-  walk only; inseparable phases sell as one product (`_INSEPARABLE`), and a
-  phase is split only where a process separates it; the composition residual
-  is valued at a bulk-silicate floor; ISRU water is the water phase, not the
-  ice fraction. `caps=None` must stay bit-identical to the unbounded walk
-  (calc's sizing path calls it so); `caps` is keyed by market
-  (`phase_market_key`) and consumed as spent.
-- **`import spacevalue.cargo` imports nothing else from here**, and no
-  spacecost: a Stage 4 worker imports it at spawn. Every package name
-  resolves lazily (`_LAZY` in `__init__.py`, held to `__all__`); never add an
-  eager import there (`tests/test_rules.py`).
-- **Three repositories read names from here**
-  (`tests/test_consumer_contract.py`): economicspace's
-  `modules/mineral_value.py`, spacemission (`cargo`, and what its document
-  checks price with) and spacesheet's worksheet. Removing one is a breaking
-  change: bump the minor version, note it, and edit its reader in the same
-  breath.
-- **spacecost is pinned by tag** in `pyproject.toml`. A spacecost release that
-  moves a delivery price moves every in-space price here: re-run the suite at
-  the new pin before repinning, and expect the fixtures to move.
+- **Other repositories read this one** (`tests/test_consumer_contract.py`):
+  names, by economicspace's `modules/mineral_value.py` and spacesheet's
+  worksheet, and the published table's columns, by spacemission. Removing one is
+  a breaking change: bump the minor version, note it, and edit its reader in the
+  same breath.
+- **spacecost is held by what it costs**, not by its version:
+  `_FREIGHT_USD_PER_KG` has the figures every price here was written at, and a
+  release that gives others is refused at import. One that gives the same needs
+  nothing here; one that moves a delivery moves every in-space price, so it is a
+  new data contract, new figures there, and fixtures that move. The `freight`
+  extra in `pyproject.toml` names the release this was tested with. Never make
+  it a plain dependency: spacecost is not on PyPI, and a bare name would install
+  whatever somebody put there.
+- **`install.py` replaces nothing until every byte is checked**
+  (`tests/test_install.py` serves it each way a release can be wrong).
 - **Releases:** run the "publish prices" workflow with a committed snapshot.
   It builds on Windows, gates with `check-release`, and never overwrites a tag.
   Package releases are tagged `vX.Y.Z` from main; price releases `prices-<date>`.

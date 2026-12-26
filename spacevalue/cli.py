@@ -239,7 +239,7 @@ def main(argv=None) -> int:
         if not _source_state()[0]:
             print("FAIL  quotes record writes into %s, which is not a git "
                   "checkout of spacevalue.  Run it from a clone (pip install "
-                  "-e .) and commit the new file." % _catalog.QUOTES_DIR,
+                  "-e .[freight]) and commit the new file." % _catalog.QUOTES_DIR,
                   file=sys.stderr)
             return 1
         set_verbose(True)

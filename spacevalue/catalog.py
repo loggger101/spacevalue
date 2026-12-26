@@ -329,6 +329,51 @@ _DELIVERY_LEGS = spacecost.DELIVERY_CHAINS
 
 delivered_cost_usd_per_kg = spacecost.delivered_cost_usd_per_kg
 
+# THE FREIGHT EVERY PRICE HERE WAS WRITTEN AT, in $/kg: from Earth to the
+# destination, and from there home.  spacecost works them out; these are held
+# so that any release of it giving the same costs will do, and one giving
+# others is refused at import instead of quietly pricing with them.  Moving a
+# figure here is a new data contract and a new price release.  Held to 1e-12
+# and not to the last bit, which `exp` rounds differently in another C library.
+_FREIGHT_VEHICLE = "Falcon Heavy (expendable)"
+_FREIGHT_USD_PER_KG: Dict[str, Tuple[float, float]] = {
+    "earth_surface": (0.0, 0.0),
+    "leo":           (2555.0, 25369.951037708917),
+    "gto":           (5168.406530106761, 24831.72057973766),
+    "geo":           (8461.961346746166, 33735.00287027558),
+    "cislunar":      (7236.490329905104, 27161.385343944003),
+    "lunar_surface": (48226.75754966641, 43530.62070241556),
+    "mars_orbit":    (9154.067686134826, 29822.868721306837),
+    "mars_surface":  (140732.30109968368, 92052.22438878153),
+}
+
+
+def _freight_moved() -> List[str]:
+    """What spacecost says differently from the figures above, one line each."""
+    moved = []
+    if spacecost.LEO_LAUNCH_VEHICLE != _FREIGHT_VEHICLE:
+        moved.append("the launcher is %s, not %s"
+                     % (spacecost.LEO_LAUNCH_VEHICLE, _FREIGHT_VEHICLE))
+    for key in sorted(set(_FREIGHT_USD_PER_KG) | set(spacecost.DELIVERY_CHAINS)):
+        if key not in _FREIGHT_USD_PER_KG or key not in spacecost.DELIVERY_CHAINS:
+            moved.append("only one of the two has %s" % key)
+            continue
+        flown = spacecost.DELIVERY_CHAINS[key] is not None
+        now = (spacecost.delivered_cost_usd_per_kg(key) if flown else 0.0,
+               spacecost.downleg_cost_usd_per_kg(key))
+        for what, new, old in zip(("there", "home"), now, _FREIGHT_USD_PER_KG[key]):
+            if not math.isclose(new, old, rel_tol=1e-12):
+                moved.append("%s, %s: $%r/kg, not $%r" % (key, what, new, old))
+    return moved
+
+
+if _freight_moved():
+    raise ImportError(
+        "spacevalue's prices are written at another freight than spacecost %s "
+        "gives (%s).  Install the spacecost pyproject.toml names, or move "
+        "_FREIGHT_USD_PER_KG with a new data contract."
+        % (spacecost.__version__, "; ".join(_freight_moved())))
+
 
 # Terrestrial bulk-industrial water, for the earth_surface case.  Municipal /
 # industrial bulk water runs $0.0005-0.002/kg; asteroid water landed on Earth
@@ -3059,7 +3104,7 @@ def fetch_metals_dev(config: MineralValueConfig) -> pd.DataFrame:
 # rc-621 to rc-623).  Now:
 #   * a row with no reference price says so.  Such a phase has no market of
 #     its own here, and is unpriced on the Earth route by design: where it has
-#     value at all it is cargo._mineral_implied_value's sum of its yields at
+#     value at all it is its yields' sum (spacemission's cargo.py) at
 #     refined-element prices, with no payable fraction, treatment or refining
 #     charge, a gross contained-element proxy and not an ore or concentrate
 #     quote.  That covers the Fe-Ni alloys, magnetite, chromite, ilmenite,

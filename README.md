@@ -13,8 +13,13 @@ orbit, because every kilogram already up there is a kilogram nobody has to
 launch.
 
 ```bash
-pip install git+https://github.com/loggger101/spacevalue@v0.10.1
+pip install "spacevalue[freight] @ git+https://github.com/loggger101/spacevalue@v0.11.0"
 ```
+
+`[freight]` brings [spacecost](https://github.com/loggger101/spacecost), which
+the prices cannot do without. Leave it out only where another requirement
+already installs one: any release of it will do that costs a delivery the same,
+and one that does not is refused on import.
 
 ```python
 import spacevalue
@@ -50,7 +55,6 @@ table = pd.read_csv(url)
 - [The eight destinations](#the-eight-destinations)
 - [How a price is made](#how-a-price-is-made)
 - [What a row holds](#what-a-row-holds)
-- [What a hold is worth](#what-a-hold-is-worth)
 - [Prices come from recorded quotes](#prices-come-from-recorded-quotes)
 - [Price releases](#price-releases)
 - [Two version numbers](#two-version-numbers)
@@ -135,22 +139,9 @@ columns: `terrestrial_price_usd_per_kg`, `in_space_utility`,
 `refining_kwh_per_kg`, `price_before_processing_usd_per_kg` and
 `value_route` are absent there, and `price_usd_per_kg` is the Earth price.
 
-## What a hold is worth
-
-The tables price a kilogram of one mineral. `spacevalue.cargo` prices a
-mission's hold: it walks an asteroid's composition into phases (selling the
-ones no process separates, kamacite and taenite, as one product), values each
-phase at the better of its own price and what it yields, charges the refinery
-flown to work it, and fills the hold greedily by dollars per kilogram, a
-fractional knapsack, so the answer is optimal. Where a market can absorb only
-so much, the ceiling clips each commodity, and what is left over sells at a
-discount or not at all.
-
-This was economicspace's Stage 4 cargo valuation until 0.2.0, and it moved
-without changing a bit. That stage is
-[spacemission](https://github.com/loggger101/spacemission) now, its results rest
-on these, and `tests/test_cargo_golden.py` replays real calls recorded there to
-keep it that way.
+What a mission's whole hold of ore is worth is worked out from one of these
+tables by [spacemission](https://github.com/loggger101/spacemission)'s
+`cargo.py`, which was here from 0.2.0 to 0.10.1.
 
 ## Prices come from recorded quotes
 
@@ -168,7 +159,7 @@ spacevalue quotes record     # last finished close of each future
 spacevalue quotes check      # every snapshot against SHA256SUMS
 ```
 
-Record in a clone (`pip install -e .`), and commit the new file: `record`
+Record in a clone (`pip install -e ".[freight]"`), and commit the new file: `record`
 writes into the package's own `quotes/` folder, and refuses to when that
 folder is not a git checkout, since a snapshot left in site-packages is never
 committed and a release is built only from committed ones.
@@ -186,7 +177,7 @@ column says where it came from.
 
 Live prices are still there, opt-in, for anyone who wants today's and accepts
 that it cannot be repeated: `use_yfinance=True` or `spacevalue build --live`,
-with the extra `pip install "spacevalue[live] @ git+https://github.com/loggger101/spacevalue@v0.10.1"`.
+with the extra `pip install "spacevalue[freight,live] @ git+https://github.com/loggger101/spacevalue@v0.11.0"`.
 Asking for live and recorded quotes at once is refused.
 
 The snapshot code is [spacecost's](https://github.com/loggger101/spacecost)
@@ -198,6 +189,14 @@ A release is the eight tables built from one snapshot, plus a `manifest.json`
 naming the tag, the data contract, the snapshot and its quotes, and every
 file's size and sha256. It is built only from a recorded snapshot, so anyone
 holding this package at the same tag can rebuild it and get the same bytes.
+
+```bash
+spacevalue install prices-2026-12-02c cislunar -o out/
+```
+
+downloads one and puts a destination's table in `out/`, once every byte of all
+eight has matched the manifest. The release is kept there, so another
+destination needs no network.
 
 The publish workflow builds it on Windows, runs `spacevalue check-release`,
 and uploads nothing unless the gate passes. The gate checks:
@@ -260,13 +259,11 @@ spacevalue/
     catalog.py      the reference table, the destinations, utility, demand,
                     and the build
     release.py      a release: every destination, the manifest, the gate
-    cargo.py        what a hold is worth: phases, refinery, market ceilings,
-                    the payload knapsack (spacemission reads it)
+    install.py      a published release, downloaded, checked and installed
     cli.py          `spacevalue`
     quotes/         the metal snapshots and SHA256SUMS, shipped in the wheel
 tests/
-    data/           the seed release's eight tables, the history they hold,
-                    and the cargo calls recorded in economicspace
+    data/           the seed release's eight tables, and the history they hold
 ```
 
 ## Where it came from
