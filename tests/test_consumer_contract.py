@@ -62,7 +62,7 @@ TABLE_COLUMNS = (
     "delivery_destination",
 )
 
-# What a published release's manifest carries that economicspace reads.
+# What a published release's manifest carries that `install_release` reads.
 MANIFEST_KEYS = ("release_tag", "pipeline_version", "catalog_date",
                  "quote_snapshot", "destinations", "files")
 FILE_KEYS = ("bytes", "sha256")
