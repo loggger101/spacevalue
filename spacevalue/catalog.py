@@ -154,6 +154,15 @@ class MineralValueConfig:
     # the destination it was priced for, so a reader can check.
     delivery_destination: str = "earth_surface"
 
+    # What a base on the Moon or Mars could make for itself limits what it pays:
+    # nobody buys an imported kilogram for more than it costs to make one on the
+    # spot.  "new" is a base that has to buy and land the plant first, spread over
+    # the plant's life; "running" is one that has its plant and pays for energy and
+    # spares, so everything it can make sells for less; "off" sets no limit, as
+    # before 1.26.0.  Orbits have nothing to dig, so this moves no price there.
+    # The plants, and what each place can make, are `spacevalue.local_supply`.
+    local_supply: str = "new"
+
     # ─── NETWORK ─────────────────────────────────────────────────────────────
     request_timeout: int = 60   # seconds per HTTP request
 
@@ -179,7 +188,7 @@ class MineralValueConfig:
     # What each contract changed is CHANGELOG.md, not this comment: the
     # dashboard economicspace builds scrapes a field's comment block as its
     # help, and a changelog here was once 267 lines of it.
-    pipeline_version: str = "1.25.0"
+    pipeline_version: str = "1.26.0"
 
     # ─── DISPLAY ─────────────────────────────────────────────────────────────
     preview_rows:      int = 20   # rows per table in the CLI preview
@@ -3304,8 +3313,19 @@ def apply_delivery_destination(
     catalog["value_basis"]      = new_basis
     catalog["price_basis"]      = "derived-in-space"
 
-    n_use  = routes.count("used in space")
-    n_ship = routes.count("shipped to Earth")
+    from . import local_supply as _local            # it reads this module's tables
+    if config.local_supply not in _local.BASES:
+        raise ValueError("local_supply is one of %s, not %r"
+                         % (", ".join(_local.BASES), config.local_supply))
+    if config.local_supply != "off":
+        before  = catalog["price_usd_per_kg"]
+        catalog = _local.limit_prices(catalog, dest_key, config.local_supply)
+        if dest_key in _local.LOCAL:
+            say(f"     Local supply        : {int((catalog['price_usd_per_kg'] < before).sum())}"
+                f" prices limited to what a {config.local_supply} base would pay to make it")
+
+    n_use  = int(catalog["value_route"].eq("used in space").sum())
+    n_ship = int(catalog["value_route"].eq("shipped to Earth").sum())
     n_zero = int((pd.to_numeric(catalog["price_usd_per_kg"], errors="coerce") == 0).sum())
     say(f"     OK  {n_use} sold in space, {n_ship} shipped down "
           f"({n_zero} worth less than the freight)")

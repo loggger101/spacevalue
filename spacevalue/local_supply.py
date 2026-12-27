@@ -1,7 +1,5 @@
 """What a base could make for itself, as a limit on what it would pay.
 
-A FIRST VERSION, called by nothing in this package and in no price release.
-
 `in_space_utility` answers two questions with one number: how useful a kilogram
 is somewhere, and how much of it that place already has.  Water is 1.00 at a
 depot and 0.25 on Mars not because Mars wants it less but because Mars has some.
@@ -14,10 +12,11 @@ imported kilogram than it costs to make one on the spot.
 A kilogram made on the spot is a finished one, so the limit goes on the price
 before processing.  A commodity that is then worth more flown home is flown home.
 
-Two ways to use it, `split`:
+Two ways to use it, `split`.  The tables are built with the first, because the
+second leans harder on the least certain figures here:
 
-    False   today's price, limited.  Nothing can go up.
-    True    today's price rebuilt from the depot's usefulness (the base profile),
+    False   the price without this, limited.  Nothing can go up.
+    True    the price rebuilt from the depot's usefulness (the base profile),
             then limited.  The local discounts in IN_SPACE_UTILITY_BY_DESTINATION
             are dropped, because the limit is what they stood for; a price can go
             up where the discount was harsher than the cost of making it.
@@ -33,6 +32,8 @@ from typing import Dict, NamedTuple, Optional
 import pandas as pd
 
 from . import catalog as _c
+
+BASES = ("new", "running", "off")
 
 
 class Process(NamedTuple):
@@ -88,10 +89,15 @@ LOCAL: Dict[str, Dict[str, str]] = {
                       "organics": "chemical", "ammonia": "chemical"},
 }
 
-# A surface plant has to run through the night, so its power is a reactor's:
-# 1,500 kg for 10 kW is the figure quoted for NASA's Kilopower, not found in a
-# report of NASA's own yet.  Landed at the freight price.
-POWER_KG_PER_W = 0.15
+# A surface plant has to run through the night, so its power is a reactor's: 4,928
+# kg for 40 kW, shield, radiator, converters and a 20% margin included, is NASA's
+# design for a Moon base (Mason, Poston & Qualls 2008, NASA/TM-2008-215166, Table
+# II).  Landed at the freight price.
+POWER_KG_PER_W = 4_928.0 / 40_000.0
+# What it costs a watt, as spacemission's `reactor_usd_per_w`: the 2007 study of
+# that reactor is quoted at $423M for each unit after the first, about $680M now.
+# The report itself was not read.  An array's $800 would be for sunlight only.
+POWER_USD_PER_W = 17_000.0
 # A year's spares, as a share of the plant: a judgement, and all a running base
 # pays for besides energy.
 SPARES_PER_YR = 0.02
@@ -104,7 +110,7 @@ def _landed_usd_per_kg(destination: str) -> float:
 
 def local_cost_usd_per_kg(name: str, destination: str, base: str = "new") -> Optional[float]:
     """What a kilogram of `name` costs a base there to make, None if it cannot."""
-    if base not in ("new", "running"):
+    if base not in BASES[:2]:
         raise ValueError("base is 'new' or 'running', not %r" % (base,))
     process = LOCAL.get(str(destination), {}).get(str(name))
     if process is None:
@@ -112,7 +118,7 @@ def local_cost_usd_per_kg(name: str, destination: str, base: str = "new") -> Opt
     p, landed, life = PROCESSES[process], _landed_usd_per_kg(destination), _c._INSPACE_PLANT_LIFE_YR
     share = 1.0 / life if base == "new" else SPARES_PER_YR
     plant = (_c._INSPACE_PLANT_USD_PER_KG + landed) * share / p.kg_per_yr_per_kg
-    watt = _c._INSPACE_POWER_USD_PER_W + POWER_KG_PER_W * landed
+    watt = POWER_USD_PER_W + POWER_KG_PER_W * landed
     return plant + p.kwh_per_kg * watt * share / 8.766
 
 
@@ -120,12 +126,16 @@ def limit_prices(table: pd.DataFrame, destination: str, base: str = "new",
                  split: bool = False) -> pd.DataFrame:
     """A copy of one destination's price table with local supply as a limit.
 
-    Adds `local_supply_usd_per_kg`; blank where the place cannot make it.
+    Adds `local_supply_usd_per_kg`; blank where the place cannot make it.  A table
+    still being built has no market columns yet; one that has them gets them
+    routed again.
     """
     table = table.copy()
+    markets = "annual_market_kg" in table.columns
     # A column of whole numbers would refuse the prices written below
     for col in ("price_usd_per_kg", "price_before_processing_usd_per_kg", "annual_market_kg"):
-        table[col] = pd.to_numeric(table[col], errors="coerce").astype(float)
+        if col in table.columns:
+            table[col] = pd.to_numeric(table[col], errors="coerce").astype(float)
     local = [local_cost_usd_per_kg(n, destination, base) for n in table["name"]]
     table["local_supply_usd_per_kg"] = pd.Series(local, index=table.index, dtype=float)
     if destination not in LOCAL:
@@ -143,6 +153,8 @@ def limit_prices(table: pd.DataFrame, destination: str, base: str = "new",
             gross = float(table.at[i, "price_before_processing_usd_per_kg"])
         else:
             continue
+        if not split and gross <= cost:
+            continue                                # not limited: written as it was
         gross = min(gross, cost)
         used = gross - float(table.at[i, "in_space_processing_usd_per_kg"])
         route = "used in space" if used >= home - downleg else "shipped to Earth"
@@ -150,6 +162,12 @@ def limit_prices(table: pd.DataFrame, destination: str, base: str = "new",
         table.at[i, "price_before_processing_usd_per_kg"] = (
             gross if route == "used in space" else max(0.0, home - downleg))
         table.at[i, "value_route"] = route
-        table.at[i, "annual_market_kg"] = _c.annual_market_kg(name, destination, route)
-        table.at[i, "market_id"] = _c.market_id(name, destination, route)
+        if "value_basis" in table.columns:
+            table.at[i, "value_basis"] = (
+                "what a %s base would pay to make it" % base if route == "used in space" and gross == cost
+                else "terrestrial + %.2f x launch cost avoided" % useful if route == "used in space"
+                else "terrestrial price less downleg")
+        if markets:
+            table.at[i, "annual_market_kg"] = _c.annual_market_kg(name, destination, route)
+            table.at[i, "market_id"] = _c.market_id(name, destination, route)
     return table
