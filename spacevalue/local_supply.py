@@ -46,13 +46,16 @@ class Process(NamedTuple):
 PROCESSES: Dict[str, Process] = {
     # Kleinhenz & Paz 2017 (AIAA 2017-0423): 1.7 t of excavators, water and
     # atmosphere processing and liquefaction, power not included, for a 480-day
-    # campaign; 14.2 t of water a mission is Sanders' figure for the same case.
+    # campaign; 14.2 t of water a mission is Sanders' figure for the same case,
+    # and the paper's own is 15.7 t, which would make water a tenth cheaper.
     # All of that plant is charged to the water.  The energy is derived here:
     # heating 33 kg of 3 wt% soil by 500 K and boiling off its water is about
-    # 5 kWh at no loss, and 8 allows for some.
+    # 5 kWh at no loss, and 8 allows for some.  The whole fuel plant, making
+    # methane and oxygen of it too, draws about five times that.
     "water":  Process(14_200.0 / 1_700.0 / (480.0 / 365.25), 8.0, "Mars regolith water plant"),
-    # A parametric molten regolith electrolysis study: 6,776 kg and 311.34 kW
-    # for 25 t of ferrosilicon and 23.9 t of oxygen a year.  Shared by mass
+    # Guerrero-Gonzalez & Zabel, as Azami et al. 2024 report it (arXiv
+    # 2408.05823): 6,776 kg and 311.34 kW for 25 t of ferrosilicon and 23.9 t of
+    # oxygen a year, by molten regolith electrolysis at the lunar south pole.  Shared by mass
     # between the two, since a base wants both; charging it all to the metal
     # would double this.
     "metal":  Process((25_000.0 + 23_900.0) / 6_776.0, 311.34 * 8_766.0 / 48_900.0,
@@ -86,7 +89,8 @@ LOCAL: Dict[str, Dict[str, str]] = {
 }
 
 # A surface plant has to run through the night, so its power is a reactor's:
-# 1,500 kg for 10 kW is NASA's Kilopower design.  Landed at the freight price.
+# 1,500 kg for 10 kW is the figure quoted for NASA's Kilopower, not found in a
+# report of NASA's own yet.  Landed at the freight price.
 POWER_KG_PER_W = 0.15
 # A year's spares, as a share of the plant: a judgement, and all a running base
 # pays for besides energy.
