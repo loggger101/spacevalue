@@ -165,7 +165,7 @@ for iron, and $653 and $831 for rock.
 
 ## What rock comes to
 
-Most of an asteroid is rock, and most of rock is oxygen. AsteroidCatalog names
+Most of an asteroid is rock, and the largest part of rock is oxygen. AsteroidCatalog names
 every mineral in a class, down to the pure ends of each family, and the table
 has a row for each: "olivine (Mg)" and "olivine (Fe)" are sold as olivine, at its
 price, because they are one crystal and nothing separates them. What each has of
