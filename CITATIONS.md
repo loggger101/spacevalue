@@ -18,6 +18,18 @@ where the full texts or their key tables are kept.
 - **USGS Mineral Commodity Summaries** and **LME reference prices**: the
   curated fallback table for metals yfinance does not expose. Cited per row in
   `spacevalue/catalog.py`.
+- **The elements rock is made of** (data contract 1.26.0): aluminium from the
+  World Bank's *Pink Sheet* (May 2026), magnesium from SMM's China FOB range
+  (<https://news.metal.com>, November 2026), manganese from
+  <https://meltvalue.com/manganese-price> (December 2026). Oxygen is a scenario
+  inside the range at
+  <https://www.expertmarketresearch.com/price-forecast/oxygen-price-trends>, and
+  silicon, calcium, sodium and potassium have no quote.
+- **Taking rock apart**: the plant is Guerrero-Gonzalez & Zabel's as Azami et al.
+  2024 report it (arXiv 2408.05823), the yield Lomax et al. 2020
+  (<https://eprints.gla.ac.uk/196778>). Beside them, not used: Schreiner 2015
+  (<https://dspace.mit.edu/handle/1721.1/98589>) and the lunar oxygen energy study
+  in PNAS 2025 (<https://doi.org/10.1073/pnas.2306146122>).
 - **metals.dev**: optional, off by default. The key defaults to `"DEMO"`, which
   skips the fetcher.
 - **U.S. Geological Survey, *Mineral Commodity Summaries 2025*** (published

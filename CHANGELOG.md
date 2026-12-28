@@ -23,6 +23,24 @@ precious metals have no local source and keep their prices, and so does anything
 with carbon in it on the Moon. The rule is in [PRICING.md](PRICING.md), the plants
 in `spacevalue/local_supply.py`. `"off"` gives 1.25.0's prices to the bit.
 
+**Every mineral AsteroidCatalog 0.22.0 names has a row, and every row its
+elements.** 59 rows become 88: the pure ends of the rock families (olivine, the
+pyroxenes, feldspar, clay, the carbonates, silica and glass), each sold as its
+family, and eight elements rock is made of, oxygen, magnesium, aluminium, silicon,
+manganese, calcium, sodium and potassium. No row that was there moves by a bit.
+New columns, on every row:
+
+| column | what it is |
+|---|---|
+| `sold_as` | the commodity it is bought as: a pure end's family, itself otherwise |
+| `elements_json` | what it is made of, by mass; empty for a family, whose ends differ |
+| `rock_products_json` | what a kilogram of rock gives taken apart; empty for anything else |
+| `rock_plant_kwh_per_kg`, `rock_plant_kg_per_yr_per_kg` | what that takes, for each kilogram of product |
+
+The plant is the one `local_supply` prices a Moon base's metal by, so the two
+cannot disagree. Oxygen, silicon and the alkalis carry scenario prices, and every
+usefulness factor is a judgement: `spacevalue/rock.py` has them and why.
+
 ### 1.25.0 - 2026-12-03
 
 **The ammonia ceiling counts NH3, and the scenarios say what no buyer has
@@ -344,9 +362,9 @@ code.
 ### 0.12.0 - unreleased
 
 Data contract **1.26.0**, above. New: `spacevalue.local_supply`, and
-`MineralValueConfig.local_supply`. The fixtures are re-recorded: the two surfaces'
+`MineralValueConfig.local_supply`. New too: `spacevalue.rock`. The fixtures are re-recorded: the two surfaces'
 prices and their basis where the limit moves them (no route changes), the new
-column, and the stamp. A price release has to be built with this one before a consumer reads
+columns and rows, and the stamp. A price release has to be built with this one before a consumer reads
 the limit.
 
 ### 0.11.0 - 2026-12-25

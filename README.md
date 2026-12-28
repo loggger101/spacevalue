@@ -132,6 +132,9 @@ at every destination in space. The ones you will read most:
 | `ref_price_date` | the date of the reference figure behind the row |
 | `catalog_date` | the day the metal quotes were recorded |
 | `yields_json` | for a mineral, kilograms of each element per kilogram refined |
+| `sold_as` | the commodity it is bought as: "olivine (Mg)" is sold as olivine |
+| `elements_json` | for a row with a formula, everything it is made of, by mass |
+| `rock_products_json`, `rock_plant_kwh_per_kg`, `rock_plant_kg_per_yr_per_kg` | for rock, the elements a kilogram gives when it is taken apart, and what that takes |
 | `notes` | where the row's number comes from |
 
 `pipeline_version` and `delivery_destination` are stamped on every row, so a

@@ -163,6 +163,43 @@ for iron, and $653 and $831 for rock.
   "running"` prices for that base, and `"off"` for none, as before data contract
   1.26.0.
 
+## What rock comes to
+
+Most of an asteroid is rock, and most of rock is oxygen. AsteroidCatalog names
+every mineral in a class, down to the pure ends of each family, and the table
+has a row for each: "olivine (Mg)" and "olivine (Fe)" are sold as olivine, at its
+price, because they are one crystal and nothing separates them. What each has of
+its own is its elements (`elements_json`), worked out from its formula.
+
+A mineral can also be sold as the elements in it. Melting rock and passing a
+current through it drives the oxygen off and leaves the metal. It has been shown
+in the laboratory and never flown. `rock_products_json` is what a kilogram gives
+at a yield of 96%, and the plant that does it is the one a base on the Moon would
+use: 7.2 kg of product a year for each kilogram of plant, and 56 kWh for each
+kilogram of product. In dollars per kilogram, before that plant is paid for:
+
+| from rock | on Earth | `leo` | `gto` | `geo` | `cislunar` | `lunar_surface` | `mars_orbit` | `mars_surface` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| oxygen | 0.15 | 1,533 | 517 | 846 | 4,342 | 4,823 | 5,493 | 2,815 |
+| magnesium | 2.30 | 1,791 | 778 | 1,272 | 5,068 | 12,955 | 6,410 | 18,647 |
+| aluminium | 3.67 | 1,792 | 779 | 1,273 | 5,069 | 12,955 | 6,412 | 18,647 |
+| silicon | 2.50 | 769 | 261 | 426 | 2,173 | 4,825 | 2,749 | 14,076 |
+| manganese | 2.68 | 1,791 | 778 | 1,272 | 5,068 | 12,955 | 6,411 | 18,647 |
+| calcium | 4.00 | 260 | 262 | 427 | 728 | 2,415 | 919 | 7,041 |
+| sodium | 3.00 | 258 | 261 | 426 | 727 | 4,826 | 918 | 7,040 |
+| potassium | 10.00 | 266 | 268 | 433 | 734 | 4,833 | 925 | 7,047 |
+
+The plant and its power come to $3,111 for each kilogram of product here, so at a
+cislunar depot a kilogram of oxygen clears $1,231 where a kilogram of plain rock
+clears $1,603. Taking rock apart pays only where the market for rock is already
+full, or where a mission can use its plant harder than this. A mission model that
+flies the plant decides that for each asteroid.
+
+The oxygen is priced below water because it is kept cold and is no use without a
+fuel, which still comes from Earth. On Mars it is worth almost nothing: MOXIE has
+made it from the air. Every price and factor for these elements is in
+`spacevalue/rock.py`, and the ones with no quote behind them say so.
+
 ## How much a market takes
 
 A depot imports a limited mass in a year, and the kinds of cargo share it:

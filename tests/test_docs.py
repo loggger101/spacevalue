@@ -19,7 +19,7 @@ import pytest
 import spacecost
 
 import spacevalue
-from spacevalue import catalog, local_supply
+from spacevalue import catalog, local_supply, rock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -157,6 +157,34 @@ def test_the_price_table_is_what_the_build_gives(pricing, on_earth, sold):
         at = [sold[name, place] for place in PLACES]
         assert cells == [format(round(price), ",d") for price, _ in at], name
         assert {route} == {how for _, how in at}, name
+
+
+def test_what_rock_comes_to_is_derived(pricing, sold, tmp_path):
+    """The table of the elements in rock, and the plant's cost, from the code."""
+    header = "| from rock | on Earth | " + " | ".join("`%s`" % p for p in PLACES) + " |"
+    rows = {row[0]: row[1:] for row in _table(pricing, header)}
+    assert list(rows) == [e.name for e in rock.LIGHT]
+    gross = {}
+    for place in PLACES:
+        config = dataclasses.replace(
+            catalog.CONFIG, delivery_destination=place, output_dir=str(tmp_path),
+            quote_snapshot=re.search(r"`(metals-[\w-]+)`", pricing).group(1))
+        with contextlib.redirect_stdout(io.StringIO()):
+            built = catalog.build_mineral_value_catalog(config).set_index("name")
+        gross[place] = built["price_before_processing_usd_per_kg"]
+    for e in rock.LIGHT:
+        assert rows[e.name] == ["%.2f" % e.usd_per_kg] + [
+            format(round(gross[p][e.name]), ",d") for p in PLACES], e.name
+    text = " ".join(pricing.split())
+    dollars = lambda value: "$" + format(round(value), ",d")
+    for said in (
+            "at a yield of %.0f%%" % (100 * rock.YIELD),
+            "%.1f kg of product a year for each kilogram of plant, and %.0f kWh for each"
+            % (rock.PLANT_KG_PER_YR_PER_KG, rock.PLANT_KWH_PER_KG),
+            "come to %s for each" % dollars(catalog.in_space_processing_cost_usd_per_kg("oxygen")),
+            "oxygen clears %s where a kilogram of plain rock clears %s"
+            % (dollars(sold["oxygen", "cislunar"][0]), dollars(sold["olivine", "cislunar"][0]))):
+        assert said in text, said
 
 
 def test_every_figure_in_the_prose_is_derived(pricing, sold):

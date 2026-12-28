@@ -32,6 +32,7 @@ from typing import Dict, NamedTuple, Optional
 import pandas as pd
 
 from . import catalog as _c
+from . import rock as _rock
 
 BASES = ("new", "running", "off")
 
@@ -59,7 +60,8 @@ PROCESSES: Dict[str, Process] = {
     # oxygen a year, by molten regolith electrolysis at the lunar south pole.  Shared by mass
     # between the two, since a base wants both; charging it all to the metal
     # would double this.
-    "metal":  Process((25_000.0 + 23_900.0) / 6_776.0, 311.34 * 8_766.0 / 48_900.0,
+    # `rock` holds the two figures, because an asteroid's rock goes through the same.
+    "metal":  Process(_rock.PLANT_KG_PER_YR_PER_KG, _rock.PLANT_KWH_PER_KG,
                       "molten regolith electrolysis"),
     # This pipeline's own rig: 0.10 kg a day for each kilogram.  A digger with
     # gravity to hold it down does far better, so rock is dear here.
@@ -70,7 +72,8 @@ PROCESSES: Dict[str, Process] = {
 }
 
 _METALS = ("iron", "nickel-iron", "awaruite", "kamacite", "taenite", "tetrataenite",
-           "cohenite", "schreibersite", "titanium", "chromium")
+           "cohenite", "schreibersite", "titanium", "chromium",
+           *(e.name for e in _rock.LIGHT))
 _ROCK = ("olivine", "pyroxene", "orthopyroxene", "enstatite", "plagioclase", "spinel",
          "phyllosilicates", "oxides", "silicates", "hibonite", "perovskite", "ilmenite",
          "carbonates", "merrillite", "chlorapatite", "oldhamite")
@@ -112,7 +115,7 @@ def local_cost_usd_per_kg(name: str, destination: str, base: str = "new") -> Opt
     """What a kilogram of `name` costs a base there to make, None if it cannot."""
     if base not in BASES[:2]:
         raise ValueError("base is 'new' or 'running', not %r" % (base,))
-    process = LOCAL.get(str(destination), {}).get(str(name))
+    process = LOCAL.get(str(destination), {}).get(_rock.sold_as(name))
     if process is None:
         return None
     p, landed, life = PROCESSES[process], _landed_usd_per_kg(destination), _c._INSPACE_PLANT_LIFE_YR
@@ -142,7 +145,7 @@ def limit_prices(table: pd.DataFrame, destination: str, base: str = "new",
         return table
     landed, downleg = _landed_usd_per_kg(destination), _c.downleg_cost_usd_per_kg(destination)
     for i, name, cost in zip(table.index, table["name"], local):
-        useful = _c.IN_SPACE_UTILITY.get(str(name), _c.IN_SPACE_UTILITY_DEFAULT)
+        useful = _c.IN_SPACE_UTILITY.get(_rock.sold_as(name), _c.IN_SPACE_UTILITY_DEFAULT)
         if cost is None or useful <= 0.0:
             continue
         home = table.at[i, "terrestrial_price_usd_per_kg"]

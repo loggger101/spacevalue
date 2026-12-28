@@ -46,6 +46,8 @@ import spacecost
 from spacecost import quotes as _quotes
 from spacecost import say
 
+from . import rock as _rock
+
 
 def _default_output_dir() -> str:
     """Where a build writes, unless the caller says otherwise.
@@ -693,6 +695,9 @@ IN_SPACE_UTILITY: Dict[str, float] = {
     "daubreelite":      0.30, "oldhamite":    0.25,
     "merrillite":       0.25, "chlorapatite": 0.25,
     "perovskite":       0.40, "hibonite":     0.25,
+    # data contract 1.26.0: the elements rock is taken apart into, whose figures
+    # and reasons are in `rock.LIGHT`.
+    **{e.name: e.utility for e in _rock.LIGHT},
     # Gallium, germanium, rhenium, tungsten and molybdenum stay at 0.00 with
     # the precious metals: nobody in orbit buys them for their own sake.
     # Everything not listed, the precious metals above all, defaults to 0.0.
@@ -976,6 +981,11 @@ IN_SPACE_UTILITY_BY_DESTINATION: Dict[str, Dict[str, float]] = {
     },
 }
 
+# data contract 1.26.0: the light elements' own discounts, from `rock`.
+for _place, _over in _rock.UTILITY_AT.items():
+    IN_SPACE_UTILITY_BY_DESTINATION[_place].update(_over)
+del _place, _over
+
 # v1.16.0.  gto TAKES GEO's PROFILE, BY REFERENCE, AND THAT IS THE ARGUMENT
 # RATHER THAN A SHORTCUT.  A refuelling depot in GTO serves exactly the
 # customers the GEO depot does, the GEO-bound satellites, one burn earlier:
@@ -1014,7 +1024,8 @@ _UTILITY_FAMILIES: Dict[str, List[str]] = {
     # v1.12.2.  A metal whose local ore a destination discounts competes with
     # local supply as that destination's iron does.  Ni, Co and Cu are not in
     # it: no concentrated ore of any of them is known on the Moon or Mars.
-    "the metals with a local ore, as iron": ["iron", "titanium", "chromium"],
+    "the metals with a local ore, as iron": ["iron", "titanium", "chromium",
+                                             "magnesium", "aluminium", "manganese"],
 }
 _SPLIT = sorted(
     (dest, family) for dest in list(IN_SPACE_UTILITY_BY_DESTINATION) + [""]
@@ -1034,6 +1045,7 @@ def in_space_utility(name: str, destination: str) -> float:
     material, and the caller has already warned about the unknown key.
     """
     dest = str(destination or "").strip().lower()
+    name = _rock.sold_as(name)
     override = IN_SPACE_UTILITY_BY_DESTINATION.get(dest, {})
     if name in override:
         return float(override[name])
@@ -1184,6 +1196,7 @@ ANNUAL_WORLD_PRODUCTION_KG: Dict[str, float] = {
     "carbon":         1.0e12,
     "silicates":      1.0e15,
     "organics":       1.0e12,
+    **{e.name: e.world_kg_per_yr for e in _rock.LIGHT},    # data contract 1.26.0
 }
 _UNLIMITED_MARKET_KG = 1.0e15
 
@@ -1419,9 +1432,9 @@ _DEMAND_SHARE_BY_CLASS: Dict[str, float] = {
 #   (Schroder et al. 2008) at 50-60 kg (Chappelow & Golombek 2010), 3.5-4.2 kg
 #   of Ni: a find, not an ore.  MOXIE's nickel-ceramic cathode (Hoffman et al.
 #   2023) and a 27.89 g Ni-catalyst bench charge (Franco et al. 2019) are
-#   uses, not markets.  Oxygen has no row: MOXIE made 122 g in 16 runs, up to
-#   12 g/h (NASA 2023), and a human mission would make its ~31 t of ascent
-#   oxygen locally (Hoffman et al. 2022).
+#   uses, not markets.  Oxygen sells for next to nothing: MOXIE made 122 g in
+#   16 runs, up to 12 g/h (NASA 2023), and a human mission would make its ~31 t
+#   of ascent oxygen locally (Hoffman et al. 2022).
 
 _COMMODITY_CLASS: Dict[str, str] = {
     "water":           "propellant",
@@ -1465,6 +1478,7 @@ _COMMODITY_CLASS: Dict[str, str] = {
     "oldhamite":       "chemical",   "merrillite":   "chemical",
     "chlorapatite":    "chemical",   "perovskite":   "structural",
     "hibonite":        "shielding",
+    **{e.name: e.market for e in _rock.LIGHT},              # data contract 1.26.0
 }
 
 # The bulk classes must partition the budget, or the "one import budget"
@@ -1490,6 +1504,7 @@ def annual_market_kg(
     no routing information should assume at an in-space destination.
     """
     dest = str(destination or "").strip().lower()
+    name = _rock.sold_as(name)
     terrestrial = ANNUAL_WORLD_PRODUCTION_KG.get(str(name), _UNLIMITED_MARKET_KG)
     if dest not in IN_SPACE_ANNUAL_DEMAND_KG:
         return terrestrial
@@ -1515,6 +1530,7 @@ def market_id(
     the id is its name.  Two ceilings that merely match are not one market.
     """
     dest = str(destination or "").strip().lower()
+    name = _rock.sold_as(name)
     if dest not in IN_SPACE_ANNUAL_DEMAND_KG or route == "shipped to Earth":
         return str(name)
     return "in-space " + _COMMODITY_CLASS.get(str(name), "shielding")
@@ -1643,7 +1659,13 @@ IN_SPACE_PROCESSING_KWH_PER_KG: Dict[str, float] = {
     "daubreelite":      4.0, "oldhamite":    4.0,
     "merrillite":       1.0, "chlorapatite": 1.0, "hibonite":     1.0,
     "perovskite":       7.0,
+    # data contract 1.26.0: an element out of rock, by the plant in `rock`.
+    **{e.name: _rock.PLANT_KWH_PER_KG for e in _rock.LIGHT},
 }
+# Kilograms a year for each kilogram of plant, where it is not the refinery's
+# _INSPACE_PLANT_THROUGHPUT_KG_YR.
+IN_SPACE_PLANT_KG_PER_YR: Dict[str, float] = {
+    e.name: _rock.PLANT_KG_PER_YR_PER_KG for e in _rock.LIGHT}
 
 
 def in_space_energy_usd_per_kwh() -> float:
@@ -1659,12 +1681,13 @@ def in_space_processing_cost_usd_per_kg(name: str) -> float:
     for anything with no listed process; the caller then treats it as sold
     as-is, which is the conservative reading.
     """
-    kwh = IN_SPACE_PROCESSING_KWH_PER_KG.get(str(name))
+    name = _rock.sold_as(name)
+    kwh = IN_SPACE_PROCESSING_KWH_PER_KG.get(name)
     if kwh is None:
         return 0.0
     energy = kwh * in_space_energy_usd_per_kwh()
-    plant  = (_INSPACE_PLANT_USD_PER_KG
-              / (_INSPACE_PLANT_THROUGHPUT_KG_YR * _INSPACE_PLANT_LIFE_YR))
+    rate   = IN_SPACE_PLANT_KG_PER_YR.get(name, _INSPACE_PLANT_THROUGHPUT_KG_YR)
+    plant  = _INSPACE_PLANT_USD_PER_KG / (rate * _INSPACE_PLANT_LIFE_YR)
     return energy + plant
 
 
@@ -2303,6 +2326,11 @@ MINERAL_REFERENCE: List[dict] = [
                  "loops hold 272 kg of liquid NH3 in 394 L, JSC-18073, p. 3).  "
                  "In space: nitrogen for atmospheres, fertiliser, and "
                  "resistojet propellant."),
+    # data contract 1.26.0: the elements rock is made of, from `rock.LIGHT`.
+    *(dict(_new_element(e.name, e.symbol, e.density_gcm3, e.usd_per_kg,
+                        e.use + ".  Out of rock taken apart by molten electrolysis, "
+                        "shown in the laboratory and never flown."),
+           ref_price_date=e.date) for e in _rock.LIGHT),
 
     # ══════════════════════════════════════════════════════════════════════
     # MINERALS  (rock-forming compounds, priced via elemental yield)
@@ -2866,6 +2894,17 @@ MINERAL_REFERENCE: List[dict] = [
     },
 ]
 
+# data contract 1.26.0: the pure ends of the rock families, from `rock.MEMBERS`,
+# each at its family's price because it is sold as its family.
+_FAMILY_ROW = {r["name"]: r for r in MINERAL_REFERENCE}
+MINERAL_REFERENCE.extend(
+    dict(_new_mineral(m.name, m.formula, m.density_gcm3, {},
+                      _FAMILY_ROW[m.family]["ref_price_usd_per_kg"],
+                      "One pure end of the %s, sold as %s." % (m.family, m.family)),
+         ref_price_date=_FAMILY_ROW[m.family]["ref_price_date"])
+    for m in _rock.MEMBERS)
+del _FAMILY_ROW
+
 # ─── EVERY COMMODITY MUST BE CLASSIFIED  (v1.7.1) ────────────────────────────
 # `annual_market_kg` reads the demand class through
 # `_COMMODITY_CLASS.get(name, "shielding")`, and an unrecognised name therefore
@@ -2882,7 +2921,7 @@ MINERAL_REFERENCE: List[dict] = [
 # correct by accident is the quiet-wrong-answer shape this project keeps
 # finding.  Adding a commodity now fails loudly at import until it is placed.
 _UNCLASSIFIED = sorted(
-    {str(r["name"]) for r in MINERAL_REFERENCE} - set(_COMMODITY_CLASS)
+    {_rock.sold_as(r["name"]) for r in MINERAL_REFERENCE} - set(_COMMODITY_CLASS)
 )
 assert not _UNCLASSIFIED, (
     "every MINERAL_REFERENCE commodity needs a _COMMODITY_CLASS entry, or it "
@@ -3156,6 +3195,7 @@ _SOURCE_BY_ROW: Dict[str, str] = {
                        "price, 2025e"),
     "molybdenum":     ("USGS MCS 2026 Molybdenum: U.S. molybdic oxide, 57% "
                        "Mo, per kg contained Mo (Argus), 2025e"),
+    **{e.name: e.source for e in _rock.LIGHT},
 }
 _SOURCE_NONE = ("no direct quote: unpriced on the Earth route; any value is "
                 "its yields at refined-element prices, a gross "
@@ -3168,6 +3208,7 @@ _PLACEHOLDER_PRICE_ROWS = frozenset({"olivine", "pyroxene", "orthopyroxene",
 
 def _reference_source(name: str, ref_price) -> str:
     """The `ref_price_source` a reference row carries; see the block above."""
+    name = _rock.sold_as(name)
     if ref_price is None:
         return _SOURCE_NONE
     if name in _PLACEHOLDER_PRICE_ROWS:
@@ -3199,6 +3240,7 @@ def fetch_reference_table(config: MineralValueConfig) -> pd.DataFrame:
                       else entry.get("ref_price_usd_per_kg"))
         value_basis = "terrestrial market price"
         notes      = entry.get("notes", "")
+        products   = _rock.products(entry)
         rows.append({
             "name":                 entry["name"],
             "kind":                 entry["kind"],
@@ -3210,6 +3252,15 @@ def fetch_reference_table(config: MineralValueConfig) -> pd.DataFrame:
             "value_basis":          value_basis,
             "notes":                notes,
             "yields_json":          json.dumps(entry.get("yields", {})),
+            # data contract 1.26.0.  What the row is made of, element by element;
+            # the commodity it is bought as; and what a kilogram gives when it is
+            # taken apart, with what that takes.  Blank where there is no answer.
+            "sold_as":              _rock.sold_as(entry["name"]),
+            "elements_json":        json.dumps(_rock.elements(entry)),
+            "rock_products_json":   json.dumps(products),
+            "rock_plant_kwh_per_kg": _rock.PLANT_KWH_PER_KG if products else None,
+            "rock_plant_kg_per_yr_per_kg": (_rock.PLANT_KG_PER_YR_PER_KG
+                                            if products else None),
         })
 
     df = pd.DataFrame(rows)
@@ -3288,7 +3339,8 @@ def apply_delivery_destination(
     # Stage 4 release that reads them, so Stage 2 is re-fetched once, not
     # twice.
     catalog["refining_kwh_per_kg"] = [
-        float(IN_SPACE_PROCESSING_KWH_PER_KG.get(str(n), 0.0)) for n in catalog["name"]
+        float(IN_SPACE_PROCESSING_KWH_PER_KG.get(_rock.sold_as(n), 0.0))
+        for n in catalog["name"]
     ]
     # v1.12.1: a row whose net in-space value is NEGATIVE but still beats the
     # downleg is floored at 0.0 above, and adding the processing cost back to
