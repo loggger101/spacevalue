@@ -41,6 +41,10 @@ The plant is the one `local_supply` prices a Moon base's metal by, so the two
 cannot disagree. Oxygen, silicon and the alkalis carry scenario prices, and every
 usefulness factor is a judgement: `spacevalue/rock.py` has them and why.
 
+**A release has a table for the whole solar system** (`solar_system`): the seven
+places in space, one after another, to the byte. It is what spacemission 0.7.0 reads
+to fly to all of them in one run. `INSTALLABLE` is every name `install_release` takes.
+
 ### 1.25.0 - 2026-12-03
 
 **The ammonia ceiling counts NH3, and the scenarios say what no buyer has

@@ -12,6 +12,7 @@ anything on disk changes.  It never prices anything itself.
 writes into `dist/`:
 
     mineral_value_catalog.<destination>.csv   one per destination, CRLF
+    mineral_value_catalog.solar_system.csv    every one in space, in one table
     manifest.json                             tag, contract, quotes, sha256s
 
 A release is built only from a recorded snapshot, never from live quotes,
@@ -52,6 +53,24 @@ _PRICE_REL_TOL = 1e-9
 def table_filename(destination: str) -> str:
     """The asset name of one destination's table."""
     return "mineral_value_catalog.%s.csv" % destination
+
+
+def solar_system_table(out_dir: str) -> bytes:
+    """The tables of every place in space, one after another under one header.
+
+    Their own lines, not a build of its own, so a run of the whole solar system
+    reads each hub's prices exactly as a run to that hub does.
+    """
+    out, header = [], None
+    for hub in _catalog.HUBS:
+        with open(os.path.join(out_dir, table_filename(hub)), "rb") as fh:
+            first, rows = fh.readline(), fh.read()
+        if header not in (None, first):
+            raise ValueError("%s has other columns than the tables before it"
+                             % table_filename(hub))
+        header = first
+        out.append(rows)
+    return (header or b"") + b"".join(out)
 
 
 def _sha256(path: str) -> str:
@@ -179,6 +198,17 @@ def build_release(snapshot: str, out_dir: str,
             "sha256": _sha256(path),
         }
         say("  %-36s %s" % (cfg.catalog_filename, files[cfg.catalog_filename]["sha256"][:16]))
+    name = table_filename(_catalog.SOLAR_SYSTEM)
+    raw = solar_system_table(out_dir)
+    with open(os.path.join(out_dir, name), "wb") as fh:
+        fh.write(raw)
+    files[name] = {
+        "destination": _catalog.SOLAR_SYSTEM,
+        "rows": sum(files[table_filename(hub)]["rows"] for hub in _catalog.HUBS),
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }
+    say("  %-36s %s" % (name, files[name]["sha256"][:16]))
 
     commit, dirty = _source_state()
     manifest = {
@@ -237,9 +267,10 @@ def check_release(out_dir: str) -> List[str]:
                    % (sorted(m.get("destinations", [])), sorted(want)))
     files = m.get("files", {})
     named = {e.get("destination") for e in files.values()}
-    for dest in sorted(want - named):
+    installable = set(_catalog.INSTALLABLE)
+    for dest in sorted(installable - named):
         bad.append("no table for %s" % dest)
-    for dest in sorted(map(str, named - want)):
+    for dest in sorted(map(str, named - installable)):
         bad.append("a table for %s, which is not a destination" % dest)
 
     # The quotes the manifest records must be the snapshot's, exactly.
@@ -277,6 +308,16 @@ def check_release(out_dir: str) -> List[str]:
             raw = fh.read()
         if raw.count(b"\n") != raw.count(b"\r\n"):
             bad.append("%s is not CRLF throughout" % fname)
+        if dest == _catalog.SOLAR_SYSTEM:       # held to the tables it is made of
+            try:
+                if raw != solar_system_table(out_dir):
+                    bad.append("%s is not the hubs' tables one after another" % fname)
+            except (OSError, ValueError) as exc:
+                bad.append("%s: %s" % (fname, exc))
+            if raw.count(b"\n") - 1 != entry.get("rows"):
+                bad.append("%s has %d rows; the manifest says %s"
+                           % (fname, raw.count(b"\n") - 1, entry.get("rows")))
+            continue
         # The default parser: the gate tests signs, blanks and counts, never
         # the last bit of a float, so it needs no exact read.
         t = pd.read_csv(p)

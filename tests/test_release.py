@@ -17,7 +17,8 @@ import pytest
 
 import spacevalue
 from spacevalue import catalog
-from spacevalue.release import ASSET_MANIFEST, build_release, check_release
+from spacevalue.release import (ASSET_MANIFEST, build_release, check_release,
+                                solar_system_table)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "data", "prices-2026-10-07")
@@ -67,6 +68,29 @@ def test_the_release_tables_are_the_fixtures(release):
         a = open(os.path.join(release, name), "rb").read()
         b = open(os.path.join(FIXTURES, name), "rb").read()
         assert a == b, name
+
+
+def test_the_solar_system_is_every_hub_as_it_is(release):
+    """Each hub's rows to the byte, so a run of them all prices as a run to one does."""
+    lines = open(os.path.join(release, spacevalue.table_filename("solar_system")), "rb").read()
+    header, _, rows = lines.partition(b"\r\n")
+    for hub in spacevalue.HUBS:
+        its = open(os.path.join(release, spacevalue.table_filename(hub)), "rb").read()
+        assert its.startswith(header + b"\r\n") and rows.startswith(its[len(header) + 2:]), hub
+        rows = rows[len(its) - len(header) - 2:]
+    assert rows == b"" and "earth_surface" not in spacevalue.HUBS and len(spacevalue.HUBS) == 7
+
+
+def test_a_solar_system_table_with_another_price_fails(copy):
+    """Under a manifest that vouches for it: only the hubs' own tables say it is wrong."""
+    name = spacevalue.table_filename("solar_system")
+    path = os.path.join(copy, name)
+    raw = open(path, "rb").read().replace(b"cislunar", b"cislunaR", 1)
+    open(path, "wb").write(raw)
+    m = _manifest(copy)
+    m["files"][name].update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+    _write_manifest(copy, m)
+    assert check_release(copy) == ["%s is not the hubs' tables one after another" % name]
 
 
 def test_a_release_is_never_written_over(release):
@@ -151,8 +175,12 @@ def _rehash(d, fname, edit):
     t = pd.read_csv(path, dtype=str, keep_default_na=False)
     edit(t)
     t.to_csv(path, index=False, lineterminator="\r\n")
+    whole = os.path.join(d, spacevalue.table_filename("solar_system"))
+    with open(whole, "wb") as fh:
+        fh.write(solar_system_table(d))
     m = _manifest(d)
-    m["files"][fname].update(bytes=os.path.getsize(path), sha256=_sha(path))
+    for one in (path, whole):
+        m["files"][os.path.basename(one)].update(bytes=os.path.getsize(one), sha256=_sha(one))
     _write_manifest(d, m)
 
 

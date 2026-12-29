@@ -192,8 +192,8 @@ The snapshot code is [spacecost's](https://github.com/loggger101/spacecost)
 
 ## Price releases
 
-A release is the eight tables built from one snapshot, plus a `manifest.json`
-naming the tag, the data contract, the snapshot and its quotes, and every
+A release is the eight tables built from one snapshot, one more with the seven in
+space together (`solar_system`), and a `manifest.json` naming the tag, the data contract, the snapshot and its quotes, and every
 file's size and sha256. It is built only from a recorded snapshot, so anyone
 holding this package at the same tag can rebuild it and get the same bytes.
 
@@ -201,8 +201,8 @@ holding this package at the same tag can rebuild it and get the same bytes.
 spacevalue install prices-2026-12-02c cislunar -o out/
 ```
 
-downloads one and puts a destination's table in `out/`, once every byte of all
-eight has matched the manifest. The release is kept there, so another
+downloads one and puts a destination's table in `out/`, once every byte of every
+table has matched the manifest. The release is kept there, so another
 destination needs no network.
 
 The publish workflow builds it on Windows, runs `spacevalue check-release`,
@@ -210,6 +210,7 @@ and uploads nothing unless the gate passes. The gate checks:
 
 - every destination has a table, no table names anything else, and every
   byte matches the manifest
+- the solar system's table is the seven hubs' to the byte
 - the manifest's quotes are the snapshot's, record for record (ticker, source,
   close, unit and close date, each once), and its date is the snapshot's
 - every table is CRLF, has one row per reference entry, and carries one data

@@ -544,6 +544,13 @@ def _build_destination_table() -> Dict[str, dict]:
 
 DELIVERY_DESTINATIONS: Dict[str, dict] = _build_destination_table()
 
+# The solar system as one economy: not a place with a price of its own but every
+# place in space at once.  Its table is theirs, one after another, and
+# `delivery_destination` says whose a row is.
+SOLAR_SYSTEM = "solar_system"
+HUBS = tuple(k for k, d in DELIVERY_DESTINATIONS.items() if d["usd_per_kg"] > 0.0)
+INSTALLABLE = (*DELIVERY_DESTINATIONS, SOLAR_SYSTEM)
+
 
 # ─── DOWNLEG: GETTING IT FROM A DEPOT TO THE TERRESTRIAL MARKET ──────────────
 # A commodity with no in-space demand is not worthless at a depot; it is

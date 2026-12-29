@@ -28,7 +28,7 @@ from spacevalue import catalog
 # Top-level names, each also in `__all__` so the wheel step covers them.
 CONSUMER_SURFACE = (
     "__version__", "DATA_VERSION",
-    "DELIVERY_DESTINATIONS", "MINERAL_REFERENCE", "ANNUAL_WORLD_PRODUCTION_KG",
+    "DELIVERY_DESTINATIONS", "INSTALLABLE", "SOLAR_SYSTEM", "HUBS", "MINERAL_REFERENCE", "ANNUAL_WORLD_PRODUCTION_KG",
     "annual_market_kg", "in_space_utility", "validate",
     "table_filename", "ASSET_MANIFEST",
     # Its Stage 2 installs a release with these.
