@@ -13,7 +13,7 @@ orbit, because every kilogram already up there is a kilogram nobody has to
 launch.
 
 ```bash
-pip install "spacevalue[freight] @ git+https://github.com/loggger101/spacevalue@v0.11.0"
+pip install "spacevalue[freight] @ git+https://github.com/loggger101/spacevalue@v0.12.0"
 ```
 
 `[freight]` brings [spacecost](https://github.com/loggger101/spacecost), which
@@ -46,7 +46,7 @@ from the release:
 import pandas as pd
 
 url = ("https://github.com/loggger101/spacevalue/releases/download/"
-       "prices-2026-12-02c/mineral_value_catalog.cislunar.csv")
+       "prices-2026-12-02d/mineral_value_catalog.cislunar.csv")
 table = pd.read_csv(url)
 ```
 
@@ -98,6 +98,9 @@ worth the better of two fates:
   site; or
 - **shipped home**: its Earth price, less the cost of the trip down.
 
+On the Moon and Mars it is worth no more than a new base there would pay to make
+its own (`local_supply`).
+
 Every row says which fate won (`value_route`) and, at a depot, how much of it
 the market there can absorb in a year (`annual_market_kg`). A commodity flown
 home is bounded by world production; one sold at a depot by that depot's
@@ -121,6 +124,7 @@ at every destination in space. The ones you will read most:
 | `value_route` | `used in space` or `shipped to Earth`, whichever paid more |
 | `terrestrial_price_usd_per_kg` | the Earth price it started from |
 | `in_space_utility` | how good a substitute it is for launched mass, 0 to 1 |
+| `local_supply_usd_per_kg` | what a kilogram would cost a base there to make, the most it pays; blank where it cannot |
 | `downleg_cost_usd_per_kg` | the trip home, taken off when it is shipped there |
 | `in_space_processing_usd_per_kg` | the on-site processing, taken off when it is used there |
 | `annual_market_kg` | how many kilograms a year that market can take |
@@ -128,6 +132,9 @@ at every destination in space. The ones you will read most:
 | `ref_price_date` | the date of the reference figure behind the row |
 | `catalog_date` | the day the metal quotes were recorded |
 | `yields_json` | for a mineral, kilograms of each element per kilogram refined |
+| `sold_as` | the commodity it is bought as: "olivine (Mg)" is sold as olivine |
+| `elements_json` | for a row with a formula, everything it is made of, by mass |
+| `rock_products_json`, `rock_plant_kwh_per_kg`, `rock_plant_kg_per_yr_per_kg` | for rock, the elements a kilogram gives when it is taken apart, and what that takes |
 | `notes` | where the row's number comes from |
 
 `pipeline_version` and `delivery_destination` are stamped on every row, so a
@@ -136,8 +143,8 @@ table that has lost its filename still says what it is.
 Nothing is repriced at `earth_surface`, so its table has no in-space
 columns: `terrestrial_price_usd_per_kg`, `in_space_utility`,
 `downleg_cost_usd_per_kg`, `in_space_processing_usd_per_kg`,
-`refining_kwh_per_kg`, `price_before_processing_usd_per_kg` and
-`value_route` are absent there, and `price_usd_per_kg` is the Earth price.
+`refining_kwh_per_kg`, `price_before_processing_usd_per_kg`, `value_route` and
+`local_supply_usd_per_kg` are absent there, and `price_usd_per_kg` is the Earth price.
 
 What a mission's whole hold of ore is worth is worked out from one of these
 tables by [spacemission](https://github.com/loggger101/spacemission)'s
@@ -177,7 +184,7 @@ column says where it came from.
 
 Live prices are still there, opt-in, for anyone who wants today's and accepts
 that it cannot be repeated: `use_yfinance=True` or `spacevalue build --live`,
-with the extra `pip install "spacevalue[freight,live] @ git+https://github.com/loggger101/spacevalue@v0.11.0"`.
+with the extra `pip install "spacevalue[freight,live] @ git+https://github.com/loggger101/spacevalue@v0.12.0"`.
 Asking for live and recorded quotes at once is refused.
 
 The snapshot code is [spacecost's](https://github.com/loggger101/spacecost)
@@ -185,17 +192,17 @@ The snapshot code is [spacecost's](https://github.com/loggger101/spacecost)
 
 ## Price releases
 
-A release is the eight tables built from one snapshot, plus a `manifest.json`
-naming the tag, the data contract, the snapshot and its quotes, and every
+A release is the eight tables built from one snapshot, one more with the seven in
+space together (`solar_system`), and a `manifest.json` naming the tag, the data contract, the snapshot and its quotes, and every
 file's size and sha256. It is built only from a recorded snapshot, so anyone
 holding this package at the same tag can rebuild it and get the same bytes.
 
 ```bash
-spacevalue install prices-2026-12-02c cislunar -o out/
+spacevalue install prices-2026-12-02d cislunar -o out/
 ```
 
-downloads one and puts a destination's table in `out/`, once every byte of all
-eight has matched the manifest. The release is kept there, so another
+downloads one and puts a destination's table in `out/`, once every byte of every
+table has matched the manifest. The release is kept there, so another
 destination needs no network.
 
 The publish workflow builds it on Windows, runs `spacevalue check-release`,
@@ -203,6 +210,7 @@ and uploads nothing unless the gate passes. The gate checks:
 
 - every destination has a table, no table names anything else, and every
   byte matches the manifest
+- the solar system's table is the seven hubs' to the byte
 - the manifest's quotes are the snapshot's, record for record (ticker, source,
   close, unit and close date, each once), and its date is the snapshot's
 - every table is CRLF, has one row per reference entry, and carries one data
@@ -226,7 +234,7 @@ and on 3.11 they come out one bit different.
 ## Two version numbers
 
 - **The data contract**, `MineralValueConfig.pipeline_version`, currently
-  `1.25.0`. Stamped into every row. It moves when a change moves any number a
+  `1.26.0`. Stamped into every row. It moves when a change moves any number a
   build produces, and its history is economicspace's Stage 2 changelog up to
   1.16.0 and [CHANGELOG.md](CHANGELOG.md) from there.
 - **The package**, `spacevalue.__version__`. It moves for anything else.
@@ -258,6 +266,7 @@ price less the trip home.
 spacevalue/
     catalog.py      the reference table, the destinations, utility, demand,
                     and the build
+    local_supply.py what a base on the Moon or Mars could make for itself
     release.py      a release: every destination, the manifest, the gate
     install.py      a published release, downloaded, checked and installed
     cli.py          `spacevalue`

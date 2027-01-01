@@ -23,7 +23,7 @@ import pandas as pd
 import pytest
 
 import spacevalue
-from spacevalue import catalog
+from spacevalue import catalog, rock
 
 DESTS = list(catalog.DELIVERY_DESTINATIONS)
 
@@ -57,13 +57,13 @@ def test_every_stored_value_is_what_the_tables_say(tables, dest):
 
 
 def test_every_commodity_is_classified():
-    names = {str(r["name"]) for r in catalog.MINERAL_REFERENCE}
+    names = {rock.sold_as(r["name"]) for r in catalog.MINERAL_REFERENCE}
     assert sorted(names - set(catalog._COMMODITY_CLASS)) == []
 
 
 def test_the_uncapped_list_has_not_grown():
     """A new name here takes an unlimited terrestrial market: decide it."""
-    names = {str(r["name"]) for r in catalog.MINERAL_REFERENCE}
+    names = {rock.sold_as(r["name"]) for r in catalog.MINERAL_REFERENCE}
     uncapped = sorted(n for n in names
                       if n not in catalog.ANNUAL_WORLD_PRODUCTION_KG)
     assert uncapped == UNCAPPED
@@ -82,7 +82,7 @@ def test_a_labelled_reference_row_carries_its_own_source(tables, dest):
     for name, label in catalog._SOURCE_BY_ROW.items():
         assert t[name] == label, name
     labels = set(catalog._SOURCE_BY_ROW.values())
-    others = t.drop(index=list(catalog._SOURCE_BY_ROW))
+    others = t[[rock.sold_as(n) not in catalog._SOURCE_BY_ROW for n in t.index]]
     assert not set(others) & labels
 
 
@@ -96,7 +96,7 @@ def test_what_is_flown_home_is_a_market_of_its_own(tables):
     assert sold.loc["olivine", "annual_market_kg"] == sold.loc["pyroxene", "annual_market_kg"]
     assert sold.loc["olivine", "market_id"] != sold.loc["iron", "market_id"]
     earth = tables["earth_surface"]
-    assert (earth["market_id"] == earth["name"]).all()
+    assert (earth["market_id"] == earth["name"].map(rock.sold_as)).all()
 
 
 def test_two_ceilings_that_match_are_not_one_market():

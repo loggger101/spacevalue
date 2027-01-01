@@ -76,13 +76,13 @@ In dollars per kilogram:
 
 | commodity | on Earth | `leo` | `gto` | `geo` | `cislunar` | `lunar_surface` | `mars_orbit` | `mars_surface` | route |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| water | 0.001 | 2,352 | 3,932 | 6,567 | 7,033 | 28,733 | 8,951 | 34,980 | used in space |
-| iron | 0.32 | 1,558 | 545 | 1,039 | 4,835 | 21,472 | 6,178 | 56,063 | used in space |
+| water | 0.001 | 2,352 | 3,932 | 6,567 | 7,033 | 4,845 | 8,951 | 6,509 | used in space |
+| iron | 0.32 | 1,558 | 545 | 1,039 | 4,835 | 12,724 | 6,178 | 18,416 | used in space |
 | nickel | 15.44 | 1,574 | 560 | 1,054 | 4,851 | 33,544 | 6,193 | 98,298 | used in space |
 | platinum | 41,629 | 16,259 | 16,797 | 7,894 | 14,467 | 0 | 11,806 | 0 | shipped to Earth |
 | gold | 116,633 | 91,263 | 91,802 | 82,898 | 89,472 | 73,103 | 86,810 | 24,581 | shipped to Earth |
 | rhodium | 302,217 | 276,847 | 277,385 | 268,482 | 275,056 | 258,686 | 272,394 | 210,165 | shipped to Earth |
-| olivine | 0.05 | 433 | 52 | 217 | 1,603 | 1,241 | 2,082 | 2,609 | used in space |
+| olivine | 0.05 | 433 | 52 | 217 | 1,603 | 447 | 2,082 | 624 | used in space |
 | carbon | 0.20 | 810 | 46 | 211 | 2,683 | 19,079 | 3,450 | 2,603 | used in space |
 
 Four things in it are worth reading twice:
@@ -93,9 +93,9 @@ Four things in it are worth reading twice:
   costs more than it sells for, and nobody there buys it. That is the answer,
   not a bug. The Moon is close to the line, so a dearer quote turns it positive.
   Gold and rhodium sell for more than either trip and keep what is left.
-- **Water captures a quarter of its freight on Mars, and three fifths on the
-  Moon.** Mars has its own ground ice, and the Moon's is in permanently shadowed
-  craters.
+- **Water sells for 10% of its freight on the Moon and 5% on Mars.** Both have
+  ice, and a base pays no more for water than its own plant would cost it (see
+  "What a base could make itself").
 - **Olivine is worth less on the Moon than at a cislunar depot,** even though
   the surface costs over six times as much to reach. Shipping rock to a body
   made of rock is not a business.
@@ -128,14 +128,77 @@ and they sit in one table for that reason.
   motors, batteries and wiring are made of.
 
 **Prices still rise with distance.** Freight to Mars is 55 times LEO's, and
-water there sells for 15 times what it does in LEO. The factors only make the
-price rise more slowly than the freight.
+water there sells for 3 times what it does in LEO. What a place can supply
+itself makes its prices rise more slowly than the freight.
 
 **Every override runs downward.** Raising a factor is how a table like this
 becomes a way to manufacture a profit. A market at the two surfaces for
 platinum-group catalysts was considered and rejected for a related reason: a
 row here has one price and one market depth, so gold would have been routed
 into a catalyst market of a few kilograms a year at the full price.
+
+## What a base could make itself
+
+The factors above say that a place with its own iron wants less of anybody
+else's. They do not say what its own iron costs, and at the freight to Mars a
+factor of 0.40 still left asteroid iron at $56,063 a kilogram. Nobody pays that
+while making it on the spot is cheaper. So on the two surfaces a price is also
+limited by what a kilogram would cost the base to make, before processing:
+
+    plant kg / (its output a year x 15 years) x (its price + landing it) + energy
+
+with the plant's power from a reactor, because a surface plant runs through the
+night. `local_supply_usd_per_kg` holds the limit, blank where the place cannot
+make the commodity. For a **new** base, which has to buy and land the plant
+first, it is $5,048 on the Moon and $6,712 on Mars for water, $12,955 and $18,647
+for iron, and $653 and $831 for rock.
+
+- **Nickel, cobalt and copper have no limit**, since neither place has an ore
+  of them, and nor does anything with carbon in it on the Moon.
+- **The plants are published designs and none has flown**: a NASA study of a
+  water plant for Mars, a molten-regolith design for the Moon's metal, and this
+  pipeline's own digger for rock. `spacevalue.local_supply` names each.
+- **It leans on a base being new.** One that has its plant already, and pays for
+  energy and spares only, makes water on Mars for $2,014. `local_supply =
+  "running"` prices for that base, and `"off"` for none, as before data contract
+  1.26.0.
+
+## What rock comes to
+
+Most of an asteroid is rock, and the largest part of rock is oxygen. AsteroidCatalog names
+every mineral in a class, down to the pure ends of each family, and the table
+has a row for each: "olivine (Mg)" and "olivine (Fe)" are sold as olivine, at its
+price, because they are one crystal and nothing separates them. What each has of
+its own is its elements (`elements_json`), worked out from its formula.
+
+A mineral can also be sold as the elements in it. Melting rock and passing a
+current through it drives the oxygen off and leaves the metal. It has been shown
+in the laboratory and never flown. `rock_products_json` is what a kilogram gives
+at a yield of 96%, and the plant that does it is the one a base on the Moon would
+use: 7.2 kg of product a year for each kilogram of plant, and 56 kWh for each
+kilogram of product. In dollars per kilogram, before that plant is paid for:
+
+| from rock | on Earth | `leo` | `gto` | `geo` | `cislunar` | `lunar_surface` | `mars_orbit` | `mars_surface` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| oxygen | 0.15 | 1,533 | 517 | 846 | 4,342 | 4,823 | 5,493 | 2,815 |
+| magnesium | 2.30 | 1,791 | 778 | 1,272 | 5,068 | 12,955 | 6,410 | 18,647 |
+| aluminium | 3.67 | 1,792 | 779 | 1,273 | 5,069 | 12,955 | 6,412 | 18,647 |
+| silicon | 2.50 | 769 | 261 | 426 | 2,173 | 4,825 | 2,749 | 14,076 |
+| manganese | 2.68 | 1,791 | 778 | 1,272 | 5,068 | 12,955 | 6,411 | 18,647 |
+| calcium | 4.00 | 260 | 262 | 427 | 728 | 2,415 | 919 | 7,041 |
+| sodium | 3.00 | 258 | 261 | 426 | 727 | 4,826 | 918 | 7,040 |
+| potassium | 10.00 | 266 | 268 | 433 | 734 | 4,833 | 925 | 7,047 |
+
+The plant and its power come to $3,111 for each kilogram of product here, so at a
+cislunar depot a kilogram of oxygen clears $1,231 where a kilogram of plain rock
+clears $1,603. Taking rock apart pays only where the market for rock is already
+full, or where a mission can use its plant harder than this. A mission model that
+flies the plant decides that for each asteroid.
+
+The oxygen is priced below water because it is kept cold and is no use without a
+fuel, which still comes from Earth. On Mars it is worth almost nothing: MOXIE has
+made it from the air. Every price and factor for these elements is in
+`spacevalue/rock.py`, and the ones with no quote behind them say so.
 
 ## How much a market takes
 

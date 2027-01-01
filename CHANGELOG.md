@@ -10,6 +10,41 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
+### 1.26.0 - 2027-01-01
+
+**On the Moon and Mars nothing sells for more than a new base there would pay to
+make it.** `local_supply` (`"new"`, `"running"` or `"off"`) sets the limit, and
+`local_supply_usd_per_kg` holds it on every in-space row, blank where the place
+cannot make the commodity and in orbit. Prices move at `lunar_surface` and
+`mars_surface` only, all down: at the `metals-2026-12-02` quotes, water on Mars
+from $34,980/kg to $6,509 and on the Moon from $28,733 to $4,845, iron from
+$56,063 to $18,416 and from $21,472 to $12,724. Nickel, cobalt, copper and the
+precious metals have no local source and keep their prices, and so does anything
+with carbon in it on the Moon. The rule is in [PRICING.md](PRICING.md), the plants
+in `spacevalue/local_supply.py`. `"off"` gives 1.25.0's prices to the bit.
+
+**Every mineral AsteroidCatalog 0.22.0 names has a row, and every row its
+elements.** 59 rows become 88: the pure ends of the rock families (olivine, the
+pyroxenes, feldspar, clay, the carbonates, silica and glass), each sold as its
+family, and eight elements rock is made of, oxygen, magnesium, aluminium, silicon,
+manganese, calcium, sodium and potassium. No row that was there moves by a bit.
+New columns, on every row:
+
+| column | what it is |
+|---|---|
+| `sold_as` | the commodity it is bought as: a pure end's family, itself otherwise |
+| `elements_json` | what it is made of, by mass; empty for a family, whose ends differ |
+| `rock_products_json` | what a kilogram of rock gives taken apart; empty for anything else |
+| `rock_plant_kwh_per_kg`, `rock_plant_kg_per_yr_per_kg` | what that takes, for each kilogram of product |
+
+The plant is the one `local_supply` prices a Moon base's metal by, so the two
+cannot disagree. Oxygen, silicon and the alkalis carry scenario prices, and every
+usefulness factor is a judgement: `spacevalue/rock.py` has them and why.
+
+**A release has a table for the whole solar system** (`solar_system`): the seven
+places in space, one after another, to the byte. It is what spacemission 0.7.0 reads
+to fly to all of them in one run. `INSTALLABLE` is every name `install_release` takes.
+
 ### 1.25.0 - 2026-12-03
 
 **The ammonia ceiling counts NH3, and the scenarios say what no buyer has
@@ -327,6 +362,15 @@ come from and what a table's date means:
 code.
 
 ## Package releases
+
+### 0.12.0 - 2027-01-01
+
+Data contract **1.26.0**, above. New: `spacevalue.local_supply`, and
+`MineralValueConfig.local_supply`. New too: `spacevalue.rock`. The fixtures are re-recorded: the two surfaces'
+prices and their basis where the limit moves them (no route changes), the new
+columns and rows, and the stamp. `prices-2026-12-02d` is the first release built with
+this one: the same `metals-2026-12-02` closes as `prices-2026-12-02c`, nine tables, and
+the limit and the new rows in them.
 
 ### 0.11.0 - 2026-12-25
 

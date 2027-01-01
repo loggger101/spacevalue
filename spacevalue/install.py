@@ -182,7 +182,8 @@ def install_release(tag: str, destination: str, folder: str, *, contract: str = 
     entry = manifest["files"].get(name)
     if entry is None:
         raise ReleaseError("release %s has no table for %s; it has %s"
-                           % (tag, destination, ", ".join(sorted(manifest.get("destinations", [])))))
+                           % (tag, destination, ", ".join(sorted(
+                               str(e.get("destination")) for e in manifest["files"].values()))))
     target = os.path.join(folder, table)
     os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
     shutil.copyfile(os.path.join(home, name), target + ".installing")

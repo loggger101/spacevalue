@@ -10,6 +10,7 @@ gone stale beside them.
 """
 
 import contextlib
+import dataclasses
 import io
 import os
 import re
@@ -18,7 +19,7 @@ import pytest
 import spacecost
 
 import spacevalue
-from spacevalue import catalog
+from spacevalue import catalog, local_supply, rock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -106,6 +107,21 @@ def on_earth(pricing):
     return out
 
 
+@pytest.fixture(scope="module")
+def sold(pricing, tmp_path_factory):
+    """`(name, place)`: the price and the route in tables built from PRICING.md's quotes."""
+    out, folder = {}, str(tmp_path_factory.mktemp("prices"))
+    for place in PLACES:
+        config = dataclasses.replace(
+            catalog.CONFIG, delivery_destination=place, output_dir=folder,
+            quote_snapshot=re.search(r"`(metals-[\w-]+)`", pricing).group(1))
+        with contextlib.redirect_stdout(io.StringIO()):
+            built = catalog.build_mineral_value_catalog(config)
+        for name, price, route in zip(built["name"], built["price_usd_per_kg"], built["value_route"]):
+            out[name, place] = price, route
+    return out
+
+
 def _table(text, header):
     """The cells of each row of the table under `header`."""
     body = text.partition(header + "\n")[2].split("\n\n")[0].split("\n")[1:]
@@ -129,7 +145,7 @@ def test_the_destination_table_is_the_chains(pricing):
             "%d" % round(100 * leg[1]) for leg in legs if leg[0] == "edl"], place
 
 
-def test_the_price_table_is_what_the_rules_give(pricing, on_earth):
+def test_the_price_table_is_what_the_build_gives(pricing, on_earth, sold):
     """Every cell, and the one route its commodity takes everywhere in space."""
     header = "| commodity | on Earth | " + " | ".join("`%s`" % p for p in PLACES) + " | route |"
     rows = _table(pricing, header)
@@ -138,16 +154,44 @@ def test_the_price_table_is_what_the_rules_give(pricing, on_earth):
         digits = len(earth.partition(".")[2])
         assert earth == format(on_earth[name], ",.%df" % digits) and float(
             earth.replace(",", "")) > 0, name
-        sold = [catalog.in_space_price_usd_per_kg(name, place, on_earth[name])
-                for place in PLACES]
-        assert cells == [format(round(price), ",d") for price, _ in sold], name
-        assert {route} == {how for _, how in sold}, name
+        at = [sold[name, place] for place in PLACES]
+        assert cells == [format(round(price), ",d") for price, _ in at], name
+        assert {route} == {how for _, how in at}, name
 
 
-def test_every_figure_in_the_prose_is_derived(pricing, on_earth):
+def test_what_rock_comes_to_is_derived(pricing, sold, tmp_path):
+    """The table of the elements in rock, and the plant's cost, from the code."""
+    header = "| from rock | on Earth | " + " | ".join("`%s`" % p for p in PLACES) + " |"
+    rows = {row[0]: row[1:] for row in _table(pricing, header)}
+    assert list(rows) == [e.name for e in rock.LIGHT]
+    gross = {}
+    for place in PLACES:
+        config = dataclasses.replace(
+            catalog.CONFIG, delivery_destination=place, output_dir=str(tmp_path),
+            quote_snapshot=re.search(r"`(metals-[\w-]+)`", pricing).group(1))
+        with contextlib.redirect_stdout(io.StringIO()):
+            built = catalog.build_mineral_value_catalog(config).set_index("name")
+        gross[place] = built["price_before_processing_usd_per_kg"]
+    for e in rock.LIGHT:
+        assert rows[e.name] == ["%.2f" % e.usd_per_kg] + [
+            format(round(gross[p][e.name]), ",d") for p in PLACES], e.name
+    text = " ".join(pricing.split())
+    dollars = lambda value: "$" + format(round(value), ",d")
+    for said in (
+            "at a yield of %.0f%%" % (100 * rock.YIELD),
+            "%.1f kg of product a year for each kilogram of plant, and %.0f kWh for each"
+            % (rock.PLANT_KG_PER_YR_PER_KG, rock.PLANT_KWH_PER_KG),
+            "come to %s for each" % dollars(catalog.in_space_processing_cost_usd_per_kg("oxygen")),
+            "oxygen clears %s where a kilogram of plain rock clears %s"
+            % (dollars(sold["oxygen", "cislunar"][0]), dollars(sold["olivine", "cislunar"][0]))):
+        assert said in text, said
+
+
+def test_every_figure_in_the_prose_is_derived(pricing, sold):
     """Each number PRICING.md states outside its tables, from the code."""
     text = " ".join(pricing.split())
-    price = lambda name, place: catalog.in_space_price_usd_per_kg(name, place, on_earth[name])[0]
+    price = lambda name, place: sold[name, place][0]
+    makes = lambda name, place, base="new": local_supply.local_cost_usd_per_kg(name, place, base)
     avoided = {p: spacevalue.DELIVERY_DESTINATIONS[p]["usd_per_kg"] for p in PLACES}
     down = {p: catalog.downleg_cost_usd_per_kg(p) for p in PLACES}
     stages = {p: spacecost.delivery_hardware_usd_per_kg(p) / avoided[p] for p in PLACES}
@@ -175,6 +219,12 @@ def test_every_figure_in_the_prose_is_derived(pricing, on_earth):
         "Freight to Mars is %.0f times LEO's, and water there sells for %.0f times what it "
         "does in LEO" % (avoided["mars_surface"] / avoided["leo"],
                          price("water", "mars_surface") / price("water", "leo")),
+        "%s on the Moon and %s on Mars for water, %s and %s for iron, and %s and %s for rock"
+        % tuple(dollars(makes(n, p)) for n in ("water", "iron", "olivine")
+                for p in ("lunar_surface", "mars_surface")),
+        "Water sells for %.0f%% of its freight on the Moon and %.0f%% on Mars"
+        % tuple(100 * price("water", p) / avoided[p] for p in ("lunar_surface", "mars_surface")),
+        "makes water on Mars for %s" % dollars(makes("water", "mars_surface", "running")),
         "propellant %.2f, structural %.2f, shielding %.2f, chemical %.2f"
         % tuple(share[c] for c in ("propellant", "structural", "shielding", "chemical")),
         "%d t a year" % (tonnes["mars_surface"] / 1000),
@@ -193,6 +243,7 @@ def test_every_figure_in_the_prose_is_derived(pricing, on_earth):
     metals = {n: price(n, "mars_surface") for n in ("platinum", "gold", "rhodium")}
     assert metals["platinum"] == price("platinum", "lunar_surface") == 0
     assert metals["gold"] > 0 < metals["rhodium"]
-    assert price("olivine", "lunar_surface") < price("olivine", "cislunar")
-    quarter, fifths = (price("water", p) / avoided[p] for p in ("mars_surface", "lunar_surface"))
-    assert round(4 * quarter) == 1 and round(5 * fifths) == 3
+    for place in ("lunar_surface", "mars_surface"):
+        assert price("olivine", place) < price("olivine", "cislunar")
+        assert all(makes(n, place) is None for n in ("nickel", "cobalt", "copper"))
+    assert price("water", "lunar_surface") < price("water", "cislunar")

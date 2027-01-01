@@ -1,7 +1,8 @@
 name: publish prices
 
-# Builds the eight destination tables from one committed quote snapshot, gates
-# them, and publishes them as a release tagged `prices-<recorded date>`.
+# Builds the eight destination tables, and the solar system's from them, from
+# one committed quote snapshot, gates them, and publishes them as a release
+# tagged `prices-<recorded date>`.
 # Consumers pin one of those tags instead of building; economicspace installs
 # one as its Stage 2.
 #
@@ -90,8 +91,8 @@ jobs:
         shell: bash
         run: |
           if [ -d "tests/data/$TAG" ]; then
-            for f in dist/*.csv; do cmp "$f" "tests/data/$TAG/$(basename "$f")"; done
-            echo "all eight tables equal tests/data/$TAG"
+            for f in "tests/data/$TAG"/*.csv; do cmp "$f" "dist/$(basename "$f")"; done
+            echo "every table of tests/data/$TAG is the one built"
           else
             echo "no fixtures for $TAG; the gate is the check"
           fi
@@ -117,7 +118,8 @@ jobs:
           python - <<'PY' > notes.md
           import json
           m = json.load(open("dist/manifest.json"))
-          print("Mineral and element prices at all eight destinations, built from the "
+          print("Mineral and element prices at all eight destinations, and in one table "
+                "for the whole solar system, built from the "
                 "quote snapshot `%s` (recorded %s) by spacevalue %s, data contract %s."
                 % (m["quote_snapshot"], m["catalog_date"], m["package_version"],
                    m["pipeline_version"]))

@@ -28,7 +28,7 @@ from spacevalue import catalog
 # Top-level names, each also in `__all__` so the wheel step covers them.
 CONSUMER_SURFACE = (
     "__version__", "DATA_VERSION",
-    "DELIVERY_DESTINATIONS", "MINERAL_REFERENCE", "ANNUAL_WORLD_PRODUCTION_KG",
+    "DELIVERY_DESTINATIONS", "INSTALLABLE", "SOLAR_SYSTEM", "HUBS", "MINERAL_REFERENCE", "ANNUAL_WORLD_PRODUCTION_KG",
     "annual_market_kg", "in_space_utility", "validate",
     "table_filename", "ASSET_MANIFEST",
     # Its Stage 2 installs a release with these.
@@ -59,7 +59,8 @@ TABLE_COLUMNS = (
     "downleg_cost_usd_per_kg", "in_space_processing_usd_per_kg",
     "refining_kwh_per_kg", "price_before_processing_usd_per_kg", "value_route",
     "annual_market_kg", "market_id", "catalog_date", "pipeline_version",
-    "delivery_destination",
+    "delivery_destination", "sold_as", "elements_json", "rock_products_json",
+    "rock_plant_kwh_per_kg", "rock_plant_kg_per_yr_per_kg",
 )
 
 # What a published release's manifest carries that `install_release` reads.
@@ -84,6 +85,12 @@ def test_every_catalog_name_still_exists():
     missing = [n for n in CATALOG_SURFACE if not hasattr(catalog, n)]
     assert not missing, ("a consumer reaches these and spacevalue.catalog "
                          "no longer has them: " + ", ".join(missing))
+
+
+def test_a_pure_mineral_says_what_it_is_sold_as():
+    """economicspace's `verify_stage2.py` finds a mineral's market through this."""
+    from spacevalue.rock import sold_as
+    assert sold_as("olivine (Mg)") == "olivine" and sold_as("iron") == "iron"
 
 
 def test_a_manifest_carries_what_the_installer_reads(tmp_path):

@@ -27,7 +27,7 @@ What a whole hold of ore is worth is spacemission's `cargo.py`
 
 # The PACKAGE release.  Not the data contract: that is
 # `MineralValueConfig.pipeline_version`, stamped into every row.
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 try:
     import spacecost as _spacecost  # noqa: F401
@@ -43,6 +43,7 @@ from .catalog import (
     IN_SPACE_UTILITY_BY_DESTINATION, MINERAL_REFERENCE, QUOTES_DIR,
     MineralValueConfig, annual_market_kg, apply_delivery_destination,
     build_mineral_value_catalog, fetch_metals_dev, fetch_reference_table,
+    HUBS, INSTALLABLE, SOLAR_SYSTEM,
     fetch_yfinance, in_space_price_usd_per_kg, in_space_utility,
     load_metal_snapshot, lookup_mineral, merge_sources,
     metal_prices_from_quotes, metal_tickers, mineral_to_element_value,
@@ -57,6 +58,7 @@ __all__ = [
     "__version__", "DATA_VERSION",
     "CONFIG", "MineralValueConfig", "QUOTES_DIR",
     "MINERAL_REFERENCE", "DELIVERY_DESTINATIONS",
+    "SOLAR_SYSTEM", "HUBS", "INSTALLABLE",
     "IN_SPACE_UTILITY", "IN_SPACE_UTILITY_BY_DESTINATION",
     "IN_SPACE_ANNUAL_DEMAND_KG", "ANNUAL_WORLD_PRODUCTION_KG",
     "build_mineral_value_catalog", "validate",
