@@ -10,7 +10,7 @@ new contract is not evidence that a number moved.
 
 ## Data contracts
 
-### 1.26.0 - unreleased
+### 1.26.0 - 2027-01-01
 
 **On the Moon and Mars nothing sells for more than a new base there would pay to
 make it.** `local_supply` (`"new"`, `"running"` or `"off"`) sets the limit, and
@@ -363,13 +363,14 @@ code.
 
 ## Package releases
 
-### 0.12.0 - unreleased
+### 0.12.0 - 2027-01-01
 
 Data contract **1.26.0**, above. New: `spacevalue.local_supply`, and
 `MineralValueConfig.local_supply`. New too: `spacevalue.rock`. The fixtures are re-recorded: the two surfaces'
 prices and their basis where the limit moves them (no route changes), the new
-columns and rows, and the stamp. A price release has to be built with this one before a consumer reads
-the limit.
+columns and rows, and the stamp. `prices-2026-12-02d` is the first release built with
+this one: the same `metals-2026-12-02` closes as `prices-2026-12-02c`, nine tables, and
+the limit and the new rows in them.
 
 ### 0.11.0 - 2026-12-25
 

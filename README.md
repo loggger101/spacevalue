@@ -46,7 +46,7 @@ from the release:
 import pandas as pd
 
 url = ("https://github.com/loggger101/spacevalue/releases/download/"
-       "prices-2026-12-02c/mineral_value_catalog.cislunar.csv")
+       "prices-2026-12-02d/mineral_value_catalog.cislunar.csv")
 table = pd.read_csv(url)
 ```
 
@@ -198,7 +198,7 @@ file's size and sha256. It is built only from a recorded snapshot, so anyone
 holding this package at the same tag can rebuild it and get the same bytes.
 
 ```bash
-spacevalue install prices-2026-12-02c cislunar -o out/
+spacevalue install prices-2026-12-02d cislunar -o out/
 ```
 
 downloads one and puts a destination's table in `out/`, once every byte of every
