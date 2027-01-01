@@ -54,10 +54,12 @@ jobs:
         run: |
           python -c "import spacevalue, sys; assert 'site-packages' in spacevalue.__file__, spacevalue.__file__"
           spacevalue release --quotes metals-2026-10-07 -o rel
-          for f in rel/*.csv; do
-            cmp "$f" "$GITHUB_WORKSPACE/tests/data/prices-2026-10-07/$(basename "$f")"
-          done
-          echo "the wheel rebuilds all eight seed tables byte for byte"
+          fixtures="$GITHUB_WORKSPACE/tests/data/prices-2026-10-07"
+          for f in "$fixtures"/*.csv; do cmp "$f" "rel/$(basename "$f")"; done
+          # the solar system's table is the hubs' own lines, so it has no fixture
+          python -c "import sys; from spacevalue.release import solar_system_table as whole; assert open('rel/mineral_value_catalog.solar_system.csv', 'rb').read() == whole(sys.argv[1])" "$fixtures"
+          test "$(ls rel/*.csv | wc -l)" -eq 9
+          echo "the wheel rebuilds the eight seed tables byte for byte, and the solar system's from them"
       - name: The consumer contract, asked of the wheel
         shell: bash
         working-directory: ${{ runner.temp }}
